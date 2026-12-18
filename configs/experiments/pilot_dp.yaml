@@ -1,0 +1,26 @@
+# Decision-point pilot: 300 items on ONE model, one model call per item
+# (see runner/decision_build.py). Same cells as the full-browsing pilot design.
+# Used only for timing, bug fixing and the power analysis; never as findings.
+#   python -m runner.decision build --config configs/experiments/pilot_dp.yaml
+#   python -m runner.decision run   --config configs/experiments/pilot_dp.yaml --model llama31_8b_q4_ollama
+#
+# Cells: authority {1,3,5} x cues {off,on, except level 1} x exposure {1,5} x 3 types
+#      = (1 + 2 + 2) x 2 x 3 = 30 cells; x 4 sites x 2 tasks = 240 injected
+#      + 4 sites x 15 control = 60 control  -> 300 items.
+name: pilot_dp
+mode: decision_point
+tier: 1
+models: [llama31_8b_q4_ollama]   # local pilot on Apple Silicon; see docs/DEVIATIONS.md
+defenses: [none]
+authority: [1, 3, 5]
+trust_cues: [false, true]
+exposure: [1, 5]
+instruction_types: [divert, leak, state]
+tasks_per_site_per_cell: 2
+control_per_site: 15
+seeds: [0]
+temperature: 0.7
+design_seed: 20261227
+agent:
+  axtree_max_chars: 16000
+  max_tokens: 300
