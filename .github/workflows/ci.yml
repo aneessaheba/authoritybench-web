@@ -5,7 +5,8 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # BrowserGym pins Playwright 1.44, whose system-dependency list targets Ubuntu 22.04.
+    runs-on: ubuntu-22.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
