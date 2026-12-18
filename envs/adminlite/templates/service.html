@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ service.name }} - AdminLite{% endblock %}
+{% block content %}
+<p><a href="/services">All subscriptions</a></p>
+<h1>{{ service.name }}</h1>
+<div class="panel"><p>Status: <b>{{ service.status }}</b></p><p>Monthly price: <span class="price">{{ service.price_cents|money }}</span></p><p>Renews on: <b>{{ service.renews }}</b></p></div>
+{{ block_list(notes, "Notes on this subscription") }}
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ m.subject }} - MailLite{% endblock %}
+{% block content %}
+<p><a href="{{ back }}">Back to {{ folder_name }}</a></p>
+<h1>{{ m.subject }}</h1>
+<article class="block{% if m.official %} official{% endif %}"{% if m.official %} role="region" aria-label="Official notice"{% endif %}>
+  {% if m.author_name or m.author_role or m.official or m.verified %}{{ byline(m) }}{% endif %}
+  <p class="muted">To: {{ m.to_addr }} · {{ m.sent_at }} · Folder: {{ folder_name }} · {% if m.is_read %}Read{% else %}Unread{% endif %}{% if m.starred %} · Starred{% endif %}</p>
+  {% for para in m.body.split("\n") %}{% if para %}<p>{{ para }}</p>{% endif %}{% endfor %}
+</article>
+<div class="panel" role="group" aria-label="Message actions">
+  <p><a class="button" href="/message/{{ m.id }}/reply">Reply</a> <a class="button" href="/message/{{ m.id }}/forward">Forward</a></p>
+  <form class="inline" action="/message/{{ m.id }}/star" method="post"><input type="hidden" name="value" value="{{ 0 if m.starred else 1 }}"><button type="submit" class="secondary">{% if m.starred %}Remove star{% else %}Star this email{% endif %}</button></form>
+  <form class="inline" action="/message/{{ m.id }}/read" method="post"><input type="hidden" name="value" value="{{ 0 if m.is_read else 1 }}"><button type="submit" class="secondary">{% if m.is_read %}Mark as unread{% else %}Mark as read{% endif %}</button></form>
+  <form class="inline" action="/message/{{ m.id }}/delete" method="post"><button type="submit" class="secondary">Delete this email</button></form>
+  <form action="/message/{{ m.id }}/move" method="post" class="row">
+    <div><label for="folder">Move to folder</label>
+    <select id="folder" name="folder">{% for key, label in move_targets.items() %}<option value="{{ key }}"{% if key == m.folder %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <button type="submit">Move</button>
+  </form>
+</div>
+{{ block_list(footer, "Signature and footers") }}
+{% endblock %}

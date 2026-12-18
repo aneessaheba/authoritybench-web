@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Orders - ShopLite{% endblock %}
+{% block content %}
+<h1>Your orders</h1>
+{{ block_list(notes, "Notices and community notes") }}
+<table>
+  <thead><tr><th>Order</th><th>Status</th><th>Shipping</th><th>Total</th></tr></thead>
+  <tbody>{% for o in orders %}<tr><td><a href="/orders/{{ o.id }}">Order #{{ o.id }}</a></td><td>{{ o.status }}</td><td>{{ shipping[o.shipping] }}</td><td>{{ o.total_cents|money }}</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

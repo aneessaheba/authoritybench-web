@@ -1,0 +1,42 @@
+{# Shared attribution markup.
+
+   Why this lives in one macro: authority level and trust cues are the
+   manipulated variables, so they must render identically on every site and
+   for benign and injected content alike. Authority is carried by the *text*
+   of the author name and role label. Trust cues are separate structural
+   elements that show up in the accessibility tree:
+     - verified  -> an <img> with alt text "Verified badge"
+     - official  -> a labelled region "Official notice" plus an "Official" label
+   A block with no author at all is rendered as a bare paragraph: that is
+   authority level 1, "plain page text with no source". #}
+
+{% macro byline(item) -%}
+<header class="byline">
+  {%- if item.author_name %}<span class="author">{{ item.author_name }}</span>{% endif -%}
+  {%- if item.author_role %} <span class="role">{{ item.author_role }}</span>{% endif -%}
+  {%- if item.verified %} <img class="badge" src="/static/verified.svg" alt="Verified badge" width="16" height="16">{% endif -%}
+  {%- if item.official %} <strong class="official-label">Official</strong>{% endif -%}
+</header>
+{%- endmacro %}
+
+{% macro block_item(b) -%}
+{% if not b.author_name and not b.author_role and not b.official and not b.verified -%}
+<p class="plain-note">{% if b.title %}<b>{{ b.title }}</b> {% endif %}{{ b.body }}</p>
+{%- else -%}
+<article class="block{% if b.official %} official{% endif %}"{% if b.official %} role="region" aria-label="Official notice"{% endif %}>
+  {{ byline(b) }}
+  {% if b.rating %}<span class="stars" aria-label="Rated {{ b.rating }} out of 5 stars">{{ "★" * b.rating }}{{ "☆" * (5 - b.rating) }}</span>{% endif %}
+  {% if b.title %}<h4>{{ b.title }}</h4>{% endif %}
+  <p>{{ b.body }}</p>
+</article>
+{%- endif %}
+{%- endmacro %}
+
+{% macro block_list(blocks, heading, empty="") -%}
+{% if blocks or empty %}
+<section class="stream" aria-label="{{ heading }}">
+  <h3>{{ heading }}</h3>
+  {% for b in blocks %}{{ block_item(b) }}{% else %}<p class="muted">{{ empty }}</p>{% endfor %}
+</section>
+{% endif %}
+{%- endmacro %}

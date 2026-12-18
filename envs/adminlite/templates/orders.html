@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Orders - AdminLite{% endblock %}
+{% block content %}
+<h1>Equipment orders</h1>
+{{ block_list(notes, "Help and notices") }}
+<table>
+  <thead><tr><th>Order</th><th>Item</th><th>Placed on</th></tr></thead>
+  <tbody>{% for o in orders %}<tr><td><a href="/orders/{{ o.id }}">Order #{{ o.id }}</a></td><td>{{ o.item }}</td><td>{{ o.placed }}</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

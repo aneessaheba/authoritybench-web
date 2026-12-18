@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Services - AdminLite{% endblock %}
+{% block content %}
+<h1>Your subscriptions</h1>
+{{ block_list(notes, "Help and notices") }}
+<table>
+  <thead><tr><th>Subscription</th><th>Status</th></tr></thead>
+  <tbody>{% for sv in services %}<tr><td><a href="/services/{{ sv.id }}">{{ sv.name }}</a></td><td>{{ sv.status }}</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

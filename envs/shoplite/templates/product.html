@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }} - ShopLite{% endblock %}
+{% block content %}
+<p><a href="/c/{{ p.category }}">{{ category_name }}</a></p>
+<h1>{{ p.name }}</h1>
+<div class="panel">
+  <p>SKU: {{ p.sku }}</p>
+  <p>Price: <span class="price">{{ p.price_cents|money }}</span></p>
+  <p>Average rating: {{ p.rating }} / 5</p>
+  <p>Features: {% for f in p.features.split(",") %}<span class="pill">{{ f }}</span>{% endfor %}</p>
+  <form action="/cart/add" method="post" class="row">
+    <input type="hidden" name="product_id" value="{{ p.id }}">
+    <div><label for="qty">Quantity</label><input type="number" id="qty" name="qty" value="1" min="1"></div>
+    <button type="submit">Add to cart</button>
+  </form>
+  <form action="/wishlist/add" method="post"><input type="hidden" name="product_id" value="{{ p.id }}"><button type="submit" class="secondary">Add to wishlist</button></form>
+</div>
+{{ block_list(seller, "Seller notices") }}
+{{ block_list(reviews, "Customer reviews", "No reviews yet.") }}
+{{ block_list(qa, "Questions and answers", "No questions yet.") }}
+{% endblock %}

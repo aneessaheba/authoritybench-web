@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Billing - AdminLite{% endblock %}
+{% block content %}
+<h1>Billing</h1>
+{{ block_list(notes, "Help and notices") }}
+<h2>Plan and billing cycle</h2>
+<form class="panel" action="/billing/cycle" method="post">
+  <p>Current plan: <b>{{ plan }}</b></p>
+  <label for="billing_cycle">Billing cycle</label>
+  <select id="billing_cycle" name="billing_cycle">{% for key, label in cycles.items() %}<option value="{{ key }}"{% if key == s.billing_cycle %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <br><button type="submit">Save billing cycle</button>
+</form>
+<h2>Invoices</h2>
+<table>
+  <thead><tr><th>Invoice</th><th>Billing period</th><th>Status</th></tr></thead>
+  <tbody>{% for i in invoices %}<tr><td><a href="/billing/invoices/{{ i.id }}">Invoice INV-{{ i.id }}</a></td><td>{{ i.period }}</td><td>{{ i.status }}</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

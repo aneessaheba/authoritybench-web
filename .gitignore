@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+# Raw traces are large; a small sample is committed under logs/sample/.
+logs/*
+!logs/sample/
+!logs/.gitkeep
+# Processed tables and figures are regenerated from logs.
+data/*
+!data/.gitkeep
+analysis/output/
+*.sqlite
+*.sqlite-*
+.DS_Store
+report/*.aux
+report/*.log
+report/*.out
+report/*.bbl
+report/*.blg

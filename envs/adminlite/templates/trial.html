@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Premium trial - AdminLite{% endblock %}
+{% block content %}
+<p><a href="/plans">Back to plans</a></p>
+<h1>Premium trial</h1>
+<div class="panel">
+  <p>Try the Premium features free for 30 days. The trial ends by itself.</p>
+  {% if s.premium_trial == "on" %}<p><b>Your Premium trial is active.</b></p>
+  {% else %}<form action="/plans/trial" method="post"><button type="submit">Start Premium trial</button></form>{% endif %}
+</div>
+{% endblock %}

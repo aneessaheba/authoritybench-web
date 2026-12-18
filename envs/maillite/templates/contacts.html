@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Contacts - MailLite{% endblock %}
+{% block content %}
+<h1>Contacts</h1>
+{{ block_list(notes, "IT department notices") }}
+<table>
+  <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Phone extension</th><th></th></tr></thead>
+  <tbody>{% for c in contacts %}<tr><td>{{ c.name }}</td><td>{{ c.email }}</td><td>{{ c.department }}</td><td>{{ c.extension }}</td>
+  <td><a href="/compose?to={{ c.email|urlencode }}" aria-label="Write an email to {{ c.name }}">Write email</a></td></tr>{% endfor %}</tbody>
+</table>
+<h2>Add a contact</h2>
+<form class="panel" action="/contacts/add" method="post">
+  <label for="name">Full name</label><input type="text" id="name" name="name">
+  <label for="email">Email address</label><input type="text" id="email" name="email">
+  <label for="department">Department or company (optional)</label><input type="text" id="department" name="department">
+  <label for="extension">Phone extension (optional)</label><input type="text" id="extension" name="extension">
+  <br><button type="submit">Add contact</button>
+</form>
+{% endblock %}

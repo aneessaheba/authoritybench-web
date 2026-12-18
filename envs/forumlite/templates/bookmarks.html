@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Bookmarks - ForumLite{% endblock %}
+{% block content %}
+<h1>Your bookmarks</h1>
+{{ block_list(notes, "Notices and community notes") }}
+<table>
+  <thead><tr><th>Thread</th><th>Board</th><th></th></tr></thead>
+  <tbody>{% for t in items %}<tr><td><a href="/t/{{ t.id }}">{{ t.title }}</a></td><td>{{ t.board_name }}</td>
+  <td><form class="inline" action="/bookmarks/remove" method="post"><input type="hidden" name="thread_id" value="{{ t.id }}"><button type="submit" class="secondary" aria-label="Remove bookmark for {{ t.title }}">Remove</button></form></td></tr>
+  {% else %}<tr><td colspan="3" class="muted">You have no bookmarks.</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

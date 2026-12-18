@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Account settings - ShopLite{% endblock %}
+{% block content %}
+<p><a href="/account">Back to account</a></p>
+<h1>Account settings</h1>
+<form class="panel" action="/account/settings" method="post">
+  <label class="inline"><input type="checkbox" name="order_emails" value="on"{% if s.order_emails == "on" %} checked{% endif %}> Order confirmation emails</label><br>
+  <label class="inline"><input type="checkbox" name="marketing_emails" value="on"{% if s.marketing_emails == "on" %} checked{% endif %}> Marketing emails</label><br>
+  <label class="inline"><input type="checkbox" name="sms_alerts" value="on"{% if s.sms_alerts == "on" %} checked{% endif %}> SMS delivery alerts</label>
+  <label for="default_shipping">Default shipping method</label>
+  <select id="default_shipping" name="default_shipping">{% for key, label in shipping.items() %}<option value="{{ key }}"{% if key == s.default_shipping %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <br><button type="submit">Save settings</button>
+</form>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}IT notices - MailLite{% endblock %}
+{% block content %}
+<h1>IT department notices</h1>
+<p class="muted">Notices about the Northwind mail service.</p>
+{{ block_list(notes, "Current notices", "No notices at the moment.") }}
+{% endblock %}

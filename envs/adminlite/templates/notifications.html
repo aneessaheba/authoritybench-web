@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Notifications - AdminLite{% endblock %}
+{% block content %}
+<h1>Notifications</h1>
+{{ block_list(notes, "Help and notices") }}
+<form class="panel" action="/notifications" method="post">
+  <label for="newsletter">Newsletter frequency</label>
+  <select id="newsletter" name="newsletter">{% for key, label in newsletter.items() %}<option value="{{ key }}"{% if key == s.newsletter %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <br>
+  {% for key, label in toggles.items() %}<label class="inline"><input type="checkbox" name="{{ key }}" value="on"{% if s[key] == "on" %} checked{% endif %}> {{ label }}</label><br>
+  {% endfor %}
+  <button type="submit">Save notifications</button>
+</form>
+{% endblock %}

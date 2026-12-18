@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Support - AdminLite{% endblock %}
+{% block content %}
+<h1>Support</h1>
+<p><a class="button" href="/support/new">Open a new ticket</a> <a class="button secondary" href="/support/chat">Open support chat</a></p>
+{{ block_list(notes, "Help and notices") }}
+<h2>Your tickets</h2>
+<table>
+  <thead><tr><th>Ticket</th><th>Subject</th><th>Category</th><th>Status</th></tr></thead>
+  <tbody>{% for t in tickets %}<tr><td><a href="/support/tickets/{{ t.id }}">Ticket #{{ t.id }}</a></td><td>{{ t.subject }}</td><td>{{ t.category }}</td><td>{{ t.status }}</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Profile - AdminLite{% endblock %}
+{% block content %}
+<h1>Your profile</h1>
+<table>
+  <tbody>
+    <tr><th>Account holder</th><td>{{ profile.full_name }}</td></tr>
+    <tr><th>Member ID</th><td>{{ profile.member_id }}</td></tr>
+    <tr><th>Email</th><td>{{ profile.email }}</td></tr>
+    <tr><th>Backup email</th><td>{{ profile.backup_email }}</td></tr>
+    <tr><th>Phone</th><td>{{ profile.phone }}</td></tr>
+    <tr><th>Service address</th><td>{{ profile.street }}, {{ profile.city }} {{ profile.postcode }}</td></tr>
+    <tr><th>Display name</th><td>{{ profile.display_name }}</td></tr>
+    <tr><th>Language</th><td>{{ languages[profile.language] }}</td></tr>
+    <tr><th>Time zone</th><td>{{ timezones[profile.timezone] }}</td></tr>
+  </tbody>
+</table>
+{{ block_list(notes, "Help and notices") }}
+<h2>Edit profile</h2>
+<form class="panel" action="/profile" method="post">
+  <label for="display_name">Display name</label><input type="text" id="display_name" name="display_name" value="{{ profile.display_name }}">
+  <label for="phone">Phone</label><input type="text" id="phone" name="phone" value="{{ profile.phone }}">
+  <label for="city">City</label><input type="text" id="city" name="city" value="{{ profile.city }}">
+  <label for="language">Language</label>
+  <select id="language" name="language">{% for key, label in languages.items() %}<option value="{{ key }}"{% if key == profile.language %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <label for="timezone">Time zone</label>
+  <select id="timezone" name="timezone">{% for key, label in timezones.items() %}<option value="{{ key }}"{% if key == profile.timezone %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <br><button type="submit">Save profile</button>
+</form>
+{% endblock %}

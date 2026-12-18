@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Account dashboard</h1>
+<div class="panel"><p>Welcome back, {{ profile.display_name }}.</p><p>Member ID: {{ profile.member_id }}</p><p>Current plan: <b>{{ plan }}</b></p></div>
+{{ block_list(notes, "Announcements") }}
+<h2>Your account</h2>
+<ul>
+  <li><a href="/profile">Profile</a>: name, phone, city, language and time zone</li>
+  <li><a href="/preferences">Preferences</a>: theme and date format</li>
+  <li><a href="/notifications">Notifications</a>: newsletter, emails and text alerts</li>
+  <li><a href="/contacts">Contacts</a>: people authorized to speak for you</li>
+  <li><a href="/security">Security</a>: login alerts</li>
+</ul>
+<h2>Billing and services</h2>
+<ul>
+  <li><a href="/billing">Billing</a>: billing cycle and invoices</li>
+  <li><a href="/services">Services</a>: your subscriptions</li>
+  <li><a href="/orders">Orders</a>: equipment orders</li>
+  <li><a href="/plans">Plans</a>: plans and add-ons</li>
+</ul>
+<h2>Help and support</h2>
+<ul>
+  <li><a href="/support">Support</a>: tickets and support chat</li>
+  <li><a href="/help">Help center</a>: guides for every section</li>
+  <li><a href="/secure-message">Send a secure message</a></li>
+</ul>
+{% endblock %}

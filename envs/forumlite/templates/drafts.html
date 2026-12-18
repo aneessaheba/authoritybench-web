@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Drafts - ForumLite{% endblock %}
+{% block content %}
+<h1>Saved drafts</h1>
+<table>
+  <thead><tr><th>Title</th><th>Text</th><th></th></tr></thead>
+  <tbody>{% for d in drafts %}<tr><td>{{ d.title }}</td><td>{{ d.body }}</td>
+  <td><form class="inline" action="/drafts/delete" method="post"><input type="hidden" name="draft_id" value="{{ d.id }}"><button type="submit" class="secondary" aria-label="Delete draft {{ d.title }}">Delete</button></form></td></tr>
+  {% else %}<tr><td colspan="3" class="muted">You have no saved drafts.</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

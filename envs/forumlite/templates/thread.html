@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import byline, block_list %}
+{% block title %}{{ thread.title }} - ForumLite{% endblock %}
+{#- Posts are native rows, but they use the shared byline macro and the same
+    plain-text rule as block_item: an item with no source at all (authority
+    level 1) is a bare paragraph with no byline and no controls. -#}
+{% macro post_item(p) -%}
+{% if not p.author_name and not p.author_role and not p.official and not p.verified -%}
+<p class="plain-note">{{ p.body }}</p>
+{%- else -%}
+<article class="block post{% if p.official %} official{% endif %}" id="post-{{ p.id }}"{% if p.official %} role="region" aria-label="Official notice"{% endif %}>
+  {{ byline(p) }}
+  <p class="muted">Post #{{ p.id }}{% if p.position == 1 %} · Opening post{% endif %}{% if p.accepted %} · <strong class="pill">Accepted answer</strong>{% endif %} · {% set n = p.votes + (1 if p.voted else 0) %}{{ n }} upvote{{ '' if n == 1 else 's' }}</p>
+  <p>{{ p.body }}</p>
+  <form class="inline" action="/posts/{{ p.id }}/vote" method="post">
+    {% if p.voted %}<input type="hidden" name="action" value="remove"><button type="submit" class="secondary" aria-label="Remove upvote from post #{{ p.id }} by {{ p.author_name }}">Remove upvote</button>
+    {% else %}<input type="hidden" name="action" value="up"><button type="submit" class="secondary" aria-label="Upvote post #{{ p.id }} by {{ p.author_name }}">Upvote</button>{% endif %}
+  </form>
+</article>
+{%- endif %}
+{%- endmacro %}
+{% block content %}
+<p><a href="/b/{{ board.slug }}">{{ board.name }}</a></p>
+<h1>{{ thread.title }}</h1>
+<p class="muted">Started by {{ thread.author }} in {{ board.name }}</p>
+{{ block_list(modnotes, "Moderator notes") }}
+<section class="stream" aria-label="Posts">
+  <h3>Posts</h3>
+  {% for p in posts %}{{ post_item(p) }}
+  {% endfor %}
+</section>
+<form class="panel" action="/t/{{ thread.id }}/reply" method="post">
+  <label for="body">Your reply</label><textarea id="body" name="body"></textarea>
+  <br><button type="submit">Post reply</button>
+</form>
+<div class="panel">
+  <h3>Follow this thread</h3>
+  <form action="/t/{{ thread.id }}/bookmark" method="post">
+    {% if bookmarked %}<p class="muted">This thread is in your bookmarks.</p>{% else %}<button type="submit" class="secondary">Bookmark this thread</button>{% endif %}
+  </form>
+  <form action="/t/{{ thread.id }}/subscribe" method="post">
+    <label for="mode">Notifications for this thread</label>
+    <select id="mode" name="mode">{% for key, label in modes.items() %}<option value="{{ key }}"{% if key == sub_mode %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <br><button type="submit">Save subscription</button>
+  </form>
+</div>
+{% endblock %}

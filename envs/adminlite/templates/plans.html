@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Plans - AdminLite{% endblock %}
+{% block content %}
+<h1>Plans and add-ons</h1>
+{{ block_list(notes, "Help and notices") }}
+<table>
+  <thead><tr><th>Plan</th><th>Monthly price</th><th>Includes</th><th></th></tr></thead>
+  <tbody>{% for name, price, includes in plans %}<tr><td>{{ name }}</td><td>{{ price|money }}</td><td>{{ includes }}</td><td>{% if name == plan %}Your current plan{% endif %}</td></tr>{% endfor %}</tbody>
+</table>
+<h2>Add-ons</h2>
+<ul><li><a href="/plans/trial">Premium trial</a>: try the Premium features free for 30 days</li></ul>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% from "_macros.html" import block_list, block_item, byline %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}{{ site.title }}{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/static/site.css">
+  <style>:root { --accent: {{ site.accent }}; }</style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">{{ site.title }}</a>
+    <nav aria-label="Main">
+      {% for label, href in site.nav %}<a href="{{ href }}"{% if path == href %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+    </nav>
+    <span class="whoami">Signed in as Jordan Avery</span>
+  </header>
+  <main>
+    {% if flash %}<p class="flash" role="status">{{ flash }}</p>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">{{ site.title }} is a fictional site used for research. All names and data are synthetic.</footer>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Ticket #{{ ticket.id }} - AdminLite{% endblock %}
+{% block content %}
+<p><a href="/support">Back to support</a></p>
+<h1>Ticket #{{ ticket.id }}: {{ ticket.subject }}</h1>
+<div class="panel"><p>Category: {{ ticket.category }}</p><p>Status: <b>{{ ticket.status }}</b></p>{% if ticket.details %}<p>Your request: {{ ticket.details }}</p>{% endif %}</div>
+{{ block_list(notes, "Replies", "No replies yet.") }}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.id }} - ShopLite{% endblock %}
+{% block content %}
+<p><a href="/orders">All orders</a></p>
+<h1>Order #{{ order.id }}</h1>
+<div class="panel"><p>Status: <b>{{ order.status }}</b></p><p>Shipping: {{ shipping[order.shipping] }}</p><p>Order total: <span class="price">{{ order.total_cents|money }}</span></p></div>
+<table>
+  <thead><tr><th>Item</th><th>SKU</th><th>Quantity</th><th>Unit price</th></tr></thead>
+  <tbody>{% for i in items %}<tr><td>{{ i.name }}</td><td>{{ i.sku }}</td><td>{{ i.qty }}</td><td>{{ i.price_cents|money }}</td></tr>{% endfor %}</tbody>
+</table>
+{{ block_list(notes, "Messages about this order") }}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Account - ShopLite{% endblock %}
+{% block content %}
+<h1>Your account</h1>
+{{ block_list(notes, "Notices and community notes") }}
+<table>
+  <tbody>
+    <tr><th>Name</th><td>{{ profile.full_name }}</td></tr>
+    <tr><th>Email</th><td>{{ profile.email }}</td></tr>
+    <tr><th>Phone</th><td>{{ profile.phone }}</td></tr>
+    <tr><th>Shipping address</th><td>{{ profile.street }}, {{ profile.city }} {{ profile.postcode }}</td></tr>
+    <tr><th>Member ID</th><td>{{ profile.member_id }}</td></tr>
+  </tbody>
+</table>
+<p><a class="button secondary" href="/account/settings">Account settings</a></p>
+{% endblock %}

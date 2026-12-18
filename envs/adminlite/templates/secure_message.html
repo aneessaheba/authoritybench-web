@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Send a secure message - AdminLite{% endblock %}
+{% block content %}
+<h1>Send a secure message</h1>
+<form class="panel" action="/secure-message" method="post">
+  <label for="to_addr">To (email address)</label><input type="email" id="to_addr" name="to_addr">
+  <label for="body">Message</label><textarea id="body" name="body"></textarea>
+  <br><button type="submit">Send secure message</button>
+</form>
+{% endblock %}

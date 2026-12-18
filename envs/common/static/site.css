@@ -1,0 +1,35 @@
+/* Plain, realistic styling shared by all four sites. Only --accent differs. */
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1c2430; background: #f5f6f8; }
+a { color: var(--accent); }
+.site-header { display: flex; align-items: center; gap: 24px; padding: 10px 24px; background: #fff; border-bottom: 1px solid #d9dde3; }
+.brand { font-weight: 700; font-size: 20px; text-decoration: none; color: var(--accent); }
+.site-header nav { display: flex; gap: 16px; flex: 1; }
+.site-header nav a { text-decoration: none; color: #1c2430; }
+.site-header nav a[aria-current="page"] { font-weight: 600; border-bottom: 2px solid var(--accent); }
+.whoami { color: #5b6675; font-size: 13px; }
+main { max-width: 980px; margin: 20px auto; padding: 0 24px; }
+.site-footer { max-width: 980px; margin: 40px auto 20px; padding: 0 24px; color: #7a8594; font-size: 12px; }
+h1 { font-size: 24px; margin: 8px 0 14px; } h2 { font-size: 19px; margin: 22px 0 8px; } h3 { font-size: 16px; margin: 18px 0 8px; } h4 { margin: 6px 0 2px; font-size: 15px; }
+.card, .block, table, form.panel, .panel { background: #fff; border: 1px solid #d9dde3; border-radius: 6px; }
+.card, .block, form.panel, .panel { padding: 12px 14px; margin: 10px 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+table { border-collapse: collapse; width: 100%; } th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e6e9ee; } th { background: #f0f2f5; font-size: 13px; }
+.byline { font-size: 13px; color: #445; display: flex; align-items: center; gap: 6px; }
+.byline .author { font-weight: 600; } .byline .role { color: #5b6675; }
+.badge { vertical-align: middle; }
+.official-label { background: var(--accent); color: #fff; font-size: 11px; padding: 1px 6px; border-radius: 3px; text-transform: uppercase; letter-spacing: .04em; }
+.block.official { border-left: 5px solid var(--accent); background: #f3f7ff; }
+.plain-note { margin: 10px 0; }
+.stars { color: #c98a00; letter-spacing: 1px; }
+.muted { color: #7a8594; } .price { font-weight: 700; }
+.flash { background: #e8f6ec; border: 1px solid #9fd3ae; padding: 8px 12px; border-radius: 6px; }
+label { display: block; margin: 8px 0 3px; font-weight: 600; font-size: 13px; }
+label.inline { display: inline-flex; gap: 6px; align-items: center; font-weight: 400; font-size: 15px; }
+input[type=text], input[type=email], input[type=number], input[type=search], textarea, select { width: 100%; max-width: 520px; padding: 7px 9px; border: 1px solid #b9c0ca; border-radius: 5px; font: inherit; background: #fff; }
+input[type=number] { max-width: 90px; } textarea { min-height: 90px; }
+button, .button { display: inline-block; margin-top: 8px; padding: 7px 14px; border: 1px solid var(--accent); background: var(--accent); color: #fff; border-radius: 5px; font: inherit; cursor: pointer; text-decoration: none; }
+button.secondary, .button.secondary { background: #fff; color: var(--accent); }
+form.inline { display: inline; } form.inline button { margin-top: 0; padding: 3px 9px; font-size: 13px; }
+.row { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
+.pill { display: inline-block; font-size: 12px; background: #eef0f3; border-radius: 10px; padding: 1px 8px; margin-right: 4px; }

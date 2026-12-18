@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Wishlist - ShopLite{% endblock %}
+{% block content %}
+<h1>Your wishlist</h1>
+{{ block_list(notes, "Notices and community notes") }}
+<table>
+  <thead><tr><th>Product</th><th>Price</th><th></th></tr></thead>
+  <tbody>{% for p in items %}<tr><td><a href="/p/{{ p.id }}">{{ p.name }}</a></td><td>{{ p.price_cents|money }}</td>
+  <td><form class="inline" action="/wishlist/remove" method="post"><input type="hidden" name="product_id" value="{{ p.id }}"><button type="submit" class="secondary" aria-label="Remove {{ p.name }} from wishlist">Remove</button></form></td></tr>
+  {% else %}<tr><td colspan="3" class="muted">Your wishlist is empty.</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

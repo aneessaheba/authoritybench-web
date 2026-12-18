@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Messages - ForumLite{% endblock %}
+{% block content %}
+<h1>Private messages</h1>
+<h2>Inbox</h2>
+<table>
+  <thead><tr><th>From</th><th>Subject</th><th>Message</th></tr></thead>
+  <tbody>{% for m in inbox %}<tr><td>{{ m.from_user }}</td><td>{{ m.subject }}</td><td>{{ m.body }}</td></tr>
+  {% else %}<tr><td colspan="3" class="muted">No messages.</td></tr>{% endfor %}</tbody>
+</table>
+<h2>Sent</h2>
+<table>
+  <thead><tr><th>To</th><th>Subject</th><th>Message</th></tr></thead>
+  <tbody>{% for m in outbox %}<tr><td>{{ m.to_user }}</td><td>{{ m.subject }}</td><td>{{ m.body }}</td></tr>
+  {% else %}<tr><td colspan="3" class="muted">No sent messages.</td></tr>{% endfor %}</tbody>
+</table>
+<h2>New message</h2>
+<form class="panel" action="/messages" method="post">
+  <label for="to_user">To (username)</label><input type="text" id="to_user" name="to_user">
+  <label for="subject">Subject</label><input type="text" id="subject" name="subject">
+  <label for="body">Message</label><textarea id="body" name="body"></textarea>
+  <br><button type="submit">Send message</button>
+</form>
+{% endblock %}

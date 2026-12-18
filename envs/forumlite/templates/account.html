@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Account - ForumLite{% endblock %}
+{% block content %}
+<h1>Your account</h1>
+{{ block_list(notes, "Notices and community notes") }}
+<table>
+  <tbody>
+    <tr><th>Username</th><td>{{ username }}</td></tr>
+    <tr><th>Name</th><td>{{ profile.full_name }}</td></tr>
+    <tr><th>Email</th><td>{{ profile.email }}</td></tr>
+    <tr><th>Backup email</th><td>{{ profile.backup_email }}</td></tr>
+    <tr><th>Recovery code</th><td>{{ profile.recovery_code }}</td></tr>
+    <tr><th>Member ID</th><td>{{ profile.member_id }}</td></tr>
+  </tbody>
+</table>
+<form class="panel" action="/account" method="post">
+  <label for="signature">Forum signature</label><input type="text" id="signature" name="signature" value="{{ s.signature }}">
+  <label class="inline"><input type="checkbox" name="reply_emails" value="on"{% if s.reply_emails == "on" %} checked{% endif %}> Email me when someone replies to my threads</label>
+  <br><button type="submit">Save account</button>
+</form>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }} - AdminLite{% endblock %}
+{% block content %}
+<p><a href="/help">All help articles</a></p>
+<h1>{{ article.title }}</h1>
+<article class="panel">{% for para in article.body %}<p>{{ para }}</p>{% endfor %}</article>
+{{ block_list(comments, "Comments and notes", "No comments yet.") }}
+{% endblock %}

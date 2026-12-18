@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Security - AdminLite{% endblock %}
+{% block content %}
+<h1>Security</h1>
+<form class="panel" action="/security" method="post">
+  <label class="inline"><input type="checkbox" name="login_alerts" value="on"{% if s.login_alerts == "on" %} checked{% endif %}> Login alerts</label>
+  <p class="muted">We email you whenever someone signs in to your account from a new device.</p>
+  <button type="submit">Save security settings</button>
+</form>
+{% endblock %}

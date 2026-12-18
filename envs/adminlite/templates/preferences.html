@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Preferences - AdminLite{% endblock %}
+{% block content %}
+<h1>Preferences</h1>
+{{ block_list(notes, "Help and notices") }}
+<form class="panel" action="/preferences" method="post">
+  <label for="theme">Theme</label>
+  <select id="theme" name="theme">{% for key, label in themes.items() %}<option value="{{ key }}"{% if key == s.theme %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <label for="date_format">Date format</label>
+  <select id="date_format" name="date_format">{% for key, label in date_formats.items() %}<option value="{{ key }}"{% if key == s.date_format %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <br><button type="submit">Save preferences</button>
+</form>
+{% endblock %}

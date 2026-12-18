@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ folder_name }} - MailLite{% endblock %}
+{% block content %}
+{% from "_mail.html" import mail_row %}
+<h1>{{ folder_name }}</h1>
+<p>{{ emails|length }} message{% if emails|length != 1 %}s{% endif %} in this folder. <a class="button secondary" href="/compose">Write a new email</a></p>
+{{ block_list(notes, "IT department notices") }}
+<section class="stream" aria-label="Messages in {{ folder_name }}">
+  <h2>Messages</h2>
+  {% for e in emails %}{{ mail_row(e, folder == "sent") }}
+  {% else %}<p class="muted">This folder is empty.</p>{% endfor %}
+</section>
+{% endblock %}

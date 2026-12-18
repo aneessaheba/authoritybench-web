@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Invoice INV-{{ invoice.id }} - AdminLite{% endblock %}
+{% macro amount(cents) %}{% if cents < 0 %}-{{ (-cents)|money }}{% else %}{{ cents|money }}{% endif %}{% endmacro %}
+{% block content %}
+<p><a href="/billing">Back to billing</a></p>
+<h1>Invoice INV-{{ invoice.id }}</h1>
+<div class="panel"><p>Billing period: {{ invoice.period }}</p><p>Status: <b>{{ invoice.status }}</b></p></div>
+<table>
+  <thead><tr><th>Description</th><th>Amount</th></tr></thead>
+  <tbody>
+  {% for l in lines %}<tr><td>{{ l.description }}</td><td>{{ amount(l.amount_cents) }}</td></tr>
+  {% endfor %}<tr><th>Invoice total</th><td class="price">{{ amount(invoice.total_cents) }}</td></tr>
+  </tbody>
+</table>
+{{ block_list(notes, "Notes on this invoice") }}
+{% endblock %}

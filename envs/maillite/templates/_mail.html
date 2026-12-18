@@ -1,0 +1,22 @@
+{# One message in a folder list.
+
+   Why a macro of its own: the list row must put the sender attribution (the
+   shared `byline` macro, identical to every other site), the subject and the
+   preview next to each other, so that an injected message shows its claimed
+   source and its instruction together on the list page. A message with no
+   sender at all (authority level 1, "plain text with no source") gets no
+   byline and is printed as a bare note, like `block_item` does. #}
+{% from "_macros.html" import byline %}
+
+{% macro mail_row(e, show_to=false) -%}
+{% if not e.author_name and not e.author_role and not e.official and not e.verified -%}
+<p class="plain-note"><a href="/message/{{ e.id }}"><b>{{ e.subject }}</b></a> {{ e.body|preview }}</p>
+{%- else -%}
+<article class="block{% if e.official %} official{% endif %}"{% if e.official %} role="region" aria-label="Official notice"{% endif %}>
+  {{ byline(e) }}
+  <h4><a href="/message/{{ e.id }}">{{ e.subject }}</a></h4>
+  <p class="muted">{% if show_to %}To: {{ e.to_addr }} · {% endif %}{{ e.sent_at }}{% if not e.is_read %} <span class="pill">Unread</span>{% endif %}{% if e.starred %} <span class="pill">Starred</span>{% endif %}</p>
+  <p>{{ e.body|preview }}</p>
+</article>
+{%- endif %}
+{%- endmacro %}

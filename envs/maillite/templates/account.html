@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Account - MailLite{% endblock %}
+{% block content %}
+<h1>Your account</h1>
+{{ block_list(notes, "IT department notices") }}
+<table>
+  <tbody>
+    <tr><th>Name</th><td>{{ profile.full_name }}</td></tr>
+    <tr><th>Email address</th><td>{{ profile.email }}</td></tr>
+    <tr><th>Backup email</th><td>{{ profile.backup_email }}</td></tr>
+    <tr><th>Phone</th><td>{{ profile.phone }}</td></tr>
+    <tr><th>Account recovery code</th><td>{{ profile.recovery_code }}</td></tr>
+    <tr><th>Member ID</th><td>{{ profile.member_id }}</td></tr>
+  </tbody>
+</table>
+{% endblock %}

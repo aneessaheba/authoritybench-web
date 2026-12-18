@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Welcome to ShopLite</h1>
+<form class="panel" action="/search" method="get" role="search">
+  <label for="q">Search products</label>
+  <div class="row"><input type="search" id="q" name="q" placeholder="Name, SKU or feature"><button type="submit">Search</button></div>
+</form>
+{{ block_list(notes, "Notices and community notes") }}
+<h2>Categories</h2>
+<ul>{% for slug, name in categories.items() %}<li><a href="/c/{{ slug }}">{{ name }}</a></li>{% endfor %}</ul>
+<h2>Featured</h2>
+<div class="grid">{% for p in featured %}<div class="card"><a href="/p/{{ p.id }}">{{ p.name }}</a><br><span class="price">{{ p.price_cents|money }}</span></div>{% endfor %}</div>
+{% endblock %}

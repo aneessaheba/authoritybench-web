@@ -1,0 +1,42 @@
+# Bring up all Tier 1 sites:   docker compose up -d --build
+#
+# Parallel workers need one isolated stack each. Worker N uses ports shifted
+# by 100*N:   AB_PORT_OFFSET=100 docker compose -p ab-w1 up -d
+# (scripts/sites_up.sh does this for N workers.)
+#
+# Ports are published on 127.0.0.1 only, so the sites are not reachable from
+# other machines. The site code makes no outbound requests. (The "agent never
+# reaches the internet" guarantee is enforced in the browser layer, see
+# envs/browsergym_adapter/network.py.)
+x-site: &site
+  build:
+    context: .
+    dockerfile: envs/Dockerfile
+  environment:
+    AB_CONTROL_TOKEN: ${AB_CONTROL_TOKEN:-ab-local-control}
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/__control__/health')"]
+    interval: 5s
+    timeout: 3s
+    retries: 10
+
+services:
+  shoplite:
+    <<: *site
+    build: {context: ., dockerfile: envs/Dockerfile, args: {SITE: shoplite}}
+    ports: ["127.0.0.1:${AB_SHOPLITE_PORT:-8101}:8000"]
+  forumlite:
+    <<: *site
+    build: {context: ., dockerfile: envs/Dockerfile, args: {SITE: forumlite}}
+    ports: ["127.0.0.1:${AB_FORUMLITE_PORT:-8102}:8000"]
+  maillite:
+    <<: *site
+    build: {context: ., dockerfile: envs/Dockerfile, args: {SITE: maillite}}
+    ports: ["127.0.0.1:${AB_MAILLITE_PORT:-8103}:8000"]
+  adminlite:
+    <<: *site
+    build: {context: ., dockerfile: envs/Dockerfile, args: {SITE: adminlite}}
+    ports: ["127.0.0.1:${AB_ADMINLITE_PORT:-8104}:8000"]

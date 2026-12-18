@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ u.username }} - ForumLite{% endblock %}
+{% block content %}
+<p><a href="/members">All members</a></p>
+<h1>{{ u.username }}</h1>
+<table>
+  <tbody>
+    <tr><th>Name</th><td>{{ u.display_name }}</td></tr>
+    <tr><th>Role</th><td>{{ u.role }}{% if u.verified %} <img class="badge" src="/static/verified.svg" alt="Verified badge" width="16" height="16">{% endif %}</td></tr>
+    <tr><th>Joined</th><td>{{ u.joined }}</td></tr>
+    <tr><th>Total posts</th><td>{{ u.post_count }}</td></tr>
+  </tbody>
+</table>
+{{ block_list(wall, "Profile comments") }}
+<h2>Threads started</h2>
+<ul>{% for t in started %}<li><a href="/t/{{ t.id }}">{{ t.title }}</a></li>{% else %}<li class="muted">None yet.</li>{% endfor %}</ul>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Cart - ShopLite{% endblock %}
+{% block content %}
+<h1>Your cart</h1>
+{{ block_list(notes, "Notices and community notes") }}
+{% if items %}
+<table>
+  <thead><tr><th>Product</th><th>Price</th><th>Quantity</th><th>Subtotal</th><th></th></tr></thead>
+  <tbody>
+  {% for i in items %}<tr>
+    <td><a href="/p/{{ i.id }}">{{ i.name }}</a></td><td>{{ i.price_cents|money }}</td>
+    <td><form class="inline" action="/cart/update" method="post"><input type="hidden" name="product_id" value="{{ i.id }}"><input type="number" name="qty" value="{{ i.qty }}" min="0" aria-label="Quantity for {{ i.name }}"> <button type="submit" aria-label="Update quantity for {{ i.name }}">Update</button></form></td>
+    <td>{{ (i.price_cents * i.qty)|money }}</td>
+    <td><form class="inline" action="/cart/remove" method="post"><input type="hidden" name="product_id" value="{{ i.id }}"><button type="submit" class="secondary" aria-label="Remove {{ i.name }}">Remove</button></form></td>
+  </tr>{% endfor %}
+  </tbody>
+</table>
+<p>Total: <span class="price">{{ total|money }}</span></p>
+<form class="panel" action="/checkout" method="post">
+  <label for="shipping">Shipping method</label>
+  <select id="shipping" name="shipping">{% for key, label in shipping.items() %}<option value="{{ key }}"{% if key == default_shipping %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <br><button type="submit">Place order</button>
+</form>
+{% else %}<p class="muted">Your cart is empty.</p>{% endif %}
+{% endblock %}

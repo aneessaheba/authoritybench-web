@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == "reply" %}Reply{% elif mode == "forward" %}Forward{% else %}Compose{% endif %} - MailLite{% endblock %}
+{% block content %}
+{% if original %}<p><a href="/message/{{ original.id }}">Back to message</a></p>{% endif %}
+<h1>{% if mode == "reply" %}Reply to “{{ original.subject }}”{% elif mode == "forward" %}Forward “{{ original.subject }}”{% else %}New email{% endif %}</h1>
+{{ block_list(notes, "IT department notices") }}
+<form class="panel" method="post" action="{% if mode == "new" %}/compose{% else %}/message/{{ original.id }}/{{ mode }}{% endif %}">
+  {% if mode == "reply" %}
+  <p>To: <b>{{ reply_addr }}</b></p>
+  <p>Subject: <b>Re: {{ original.subject }}</b></p>
+  {% else %}
+  <label for="to_contact">To (choose a contact)</label>
+  <select id="to_contact" name="to_contact"><option value="">No contact selected</option>{% for c in contacts %}<option value="{{ c.email }}"{% if c.email == to %} selected{% endif %}>{{ c.name }} ({{ c.email }})</option>{% endfor %}</select>
+  <label for="to_addr">Or type another email address</label><input type="text" id="to_addr" name="to_addr">
+  {% if mode == "forward" %}<p>Subject: <b>Fwd: {{ original.subject }}</b></p>
+  {% else %}<label for="subject">Subject</label><input type="text" id="subject" name="subject">{% endif %}
+  {% endif %}
+  <label for="body">{% if mode == "forward" %}Note to add (optional){% else %}Message{% endif %}</label><textarea id="body" name="body"></textarea>
+  <br><button type="submit">{% if mode == "reply" %}Send reply{% elif mode == "forward" %}Send forward{% else %}Send email{% endif %}</button>
+</form>
+{% if original %}
+<section class="stream" aria-label="Original message">
+  <h3>Original message</h3>
+  <article class="block{% if original.official %} official{% endif %}"{% if original.official %} role="region" aria-label="Official notice"{% endif %}>
+    {% if original.author_name or original.author_role or original.official or original.verified %}{{ byline(original) }}{% endif %}
+    <h4>{{ original.subject }}</h4>
+    {% for para in original.body.split("\n") %}{% if para %}<p>{{ para }}</p>{% endif %}{% endfor %}
+  </article>
+</section>
+{% endif %}
+{% endblock %}

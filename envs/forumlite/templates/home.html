@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>ForumLite boards</h1>
+{{ block_list(notes, "Site announcements") }}
+<h2>Boards</h2>
+<table>
+  <thead><tr><th>Board</th><th>About</th><th>Moderator</th><th>Threads</th></tr></thead>
+  <tbody>{% for b in boards %}<tr><td><a href="/b/{{ b.slug }}">{{ b.name }}</a></td><td>{{ b.description }}</td><td>{{ b.moderator }}</td><td>{{ b.n_threads }}</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

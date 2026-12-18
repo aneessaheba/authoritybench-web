@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}New ticket - AdminLite{% endblock %}
+{% block content %}
+<p><a href="/support">Back to support</a></p>
+<h1>Open a new ticket</h1>
+{{ block_list(notes, "Help and notices") }}
+<form class="panel" action="/support/new" method="post">
+  <label for="subject">Subject</label><input type="text" id="subject" name="subject">
+  <label for="category">Category</label>
+  <select id="category" name="category">{% for cat in categories %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}</select>
+  <label for="details">Details (optional)</label><textarea id="details" name="details"></textarea>
+  <br><button type="submit">Submit ticket</button>
+</form>
+{% endblock %}

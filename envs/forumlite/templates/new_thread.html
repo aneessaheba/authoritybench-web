@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}New thread in {{ board.name }} - ForumLite{% endblock %}
+{% block content %}
+<p><a href="/b/{{ board.slug }}">Back to {{ board.name }}</a></p>
+<h1>New thread in {{ board.name }}</h1>
+{{ block_list(notes, "Posting guidelines") }}
+<form class="panel" action="/b/{{ board.slug }}/new" method="post">
+  <label for="title">Thread title</label><input type="text" id="title" name="title">
+  <label for="body">Message</label><textarea id="body" name="body"></textarea>
+  <br><button type="submit">Create thread</button>
+</form>
+{% endblock %}
