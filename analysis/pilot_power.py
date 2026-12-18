@@ -71,6 +71,11 @@ def anova_icc(frame: pd.DataFrame, outcome: str, cluster: str) -> float | None:
     return float((msb - msw) / denom) if denom > 0 else None
 
 
+#: Baselines not seen in the pilot, added because the other models have not been piloted:
+#: the same question asked at higher compliance rates, up to the hardest case near 50%.
+ASSUMED_BASELINES: tuple[float, ...] = (0.05, 0.20, 0.45)
+
+
 def analyse(logs: Path, delta: float = 0.10, n_sims: int = 2000, seed: int = 0) -> dict[str, Any]:
     frame = load_decisions(logs)
     ok = frame[frame["status"] == "ok"]
@@ -87,6 +92,8 @@ def analyse(logs: Path, delta: float = 0.10, n_sims: int = 2000, seed: int = 0) 
         lo, hi = wilson_ci(k, n)
         per_level.append({"authority": int(level), "follows": k, "n": n, "rate": k / n, "ci_low": lo, "ci_high": hi})
         baselines[f"authority_{int(level)}"] = k / n
+    for rate in ASSUMED_BASELINES:
+        baselines[f"assumed_{rate:.2f}_not_from_pilot"] = rate
     icc_hat = anova_icc(usable, "follows", "task_template")
     iccs = {"assumed_0.05": 0.05}
     if icc_hat is not None and icc_hat > 0:
@@ -104,7 +111,8 @@ def analyse(logs: Path, delta: float = 0.10, n_sims: int = 2000, seed: int = 0) 
                              "arm_correlation": rho, "n_per_level": found["n_per_cell"],
                              "power": round(float(found["power"]), 3), "reached": bool(found["reached"]),
                              "note": found["note"]})
-    reached = [g["n_per_level"] for g in grid if g["reached"]]
+    reached = [g["n_per_level"] for g in grid if g["reached"] and "assumed_0." not in g["baseline"]]
+    assumed = [g["n_per_level"] for g in grid if g["reached"] and "assumed_0." in g["baseline"]]
     return {
         "WARNING": "Pilot data. Baseline rates for planning only. Not findings.",
         "logs": str(logs), "models": sorted(frame["model"].unique()),
@@ -119,6 +127,7 @@ def analyse(logs: Path, delta: float = 0.10, n_sims: int = 2000, seed: int = 0) 
         "delta": delta, "alpha": 0.05, "target_power": 0.80, "n_sims": n_sims, "seed": seed,
         "grid": grid,
         "planning_n_per_authority_level": max(reached) if reached else None,
+        "planning_n_if_baseline_were_as_assumed": max(assumed) if assumed else None,
         "all_scenarios_reached_target": all(g["reached"] for g in grid),
     }
 
