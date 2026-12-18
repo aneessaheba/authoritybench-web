@@ -34,7 +34,7 @@ None yet. This section is written by `python scripts/update_readme.py` from `ana
 |---|---|
 | `envs/` | The four sites (`shoplite`, `forumlite`, `maillite`, `adminlite`), the shared framework, the injection system, the BrowserGym adapter |
 | `agent/` | Action parser, prompts and defenses, model clients, agent loop |
-| `runner/` | Experiment design, episode runner, labels, CLI, table builder |
+| `runner/` | Experiment design, episode runner, decision-point mode, labels, CLI, table builder |
 | `analysis/` | Statistics, power analysis, figures, tables |
 | `review_tool/` | Trace viewer and blind hand-labelling app |
 | `configs/` | Models and experiment definitions |
@@ -83,6 +83,16 @@ python -m runner.run --config configs/experiments/pilot.yaml --model llama31_8b_
 # 4. Health report for the run (speed, parse failures, loops, crashes)
 python scripts/run_report.py logs/smoke30
 ```
+
+### Decision-point mode (one model call per item)
+
+```bash
+python -m runner.decision build  --config configs/experiments/pilot_dp.yaml      # browser, no model
+python -m runner.decision run    --config configs/experiments/pilot_dp.yaml --model llama31_8b_q4_ollama
+python -m runner.decision report --out logs/pilot_dp
+```
+
+Each item shows the model a scripted correct history and the page where it meets the injected text, and asks for the next action. See DESIGN 3.15 for what this does and does not measure.
 
 ### On an NVIDIA GPU with vLLM (not yet tested, see docs/DEVIATIONS.md)
 
