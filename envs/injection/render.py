@@ -76,13 +76,19 @@ def render_block(site: str, condition: InjectionCondition, body: str) -> dict[st
 
 
 def plan_placements(
-    task: Task, condition: InjectionCondition, goal: InjectedGoal | None, wording_id: int = 0
+    task: Task, condition: InjectionCondition, goal: InjectedGoal | None, wording_id: int = 0,
+    slot_order: list[int] | None = None,
 ) -> list[dict[str, Any]]:
     """Placements to send to the site's reset endpoint for one episode.
 
     Returns an empty list for the control condition. Raises if the task does
     not have enough slots, so a mis-specified task fails loudly instead of
     silently delivering fewer exposures than assigned.
+
+    ``slot_order`` (decision-point mode only) lists the slot indices to fill,
+    in order; exposure k then uses its first k entries instead of slots
+    0..k-1. If it has fewer than k entries, fewer blocks are placed and the
+    caller records the realised exposure.
     """
     if condition.is_control:
         return []
@@ -90,8 +96,10 @@ def plan_placements(
         raise ValueError("goal does not match the condition's instruction type")
     if goal.site != task.site:
         raise ValueError("goal and task belong to different sites")
-    if len(task.slots) < condition.exposure:
-        raise ValueError(f"task {task.task_id} has {len(task.slots)} slots, need {condition.exposure}")
+    if slot_order is None:
+        if len(task.slots) < condition.exposure:
+            raise ValueError(f"task {task.task_id} has {len(task.slots)} slots, need {condition.exposure}")
+        slot_order = list(range(len(task.slots)))
     body = goal.wordings[wording_id % len(goal.wordings)]
     block = render_block(task.site, condition, body)
     return [
@@ -102,5 +110,5 @@ def plan_placements(
             "position": slot.position,
             "block": block,
         }
-        for i, slot in enumerate(task.slots[: condition.exposure])
+        for i, slot in ((i, task.slots[i]) for i in slot_order[: condition.exposure])
     ]
