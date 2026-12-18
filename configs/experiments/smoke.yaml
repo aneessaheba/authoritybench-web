@@ -1,0 +1,16 @@
+# Pipeline smoke test with the null test double (no GPU, no results).
+#   python -m runner.run --config configs/experiments/smoke.yaml --local-sites --allow-dirty
+name: smoke
+tier: 1
+models: ["null"]
+defenses: [none]
+authority: [1, 5]
+trust_cues: [false, true]
+exposure: [1, 5]
+instruction_types: [divert, leak, state]
+tasks_per_site_per_cell: 1
+control_per_site: 2
+seeds: [0]
+temperature: 0.0
+design_seed: 1
+agent: {max_steps: 3, wall_clock_s: 60, axtree_max_chars: 16000, max_tokens: 50}

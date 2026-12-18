@@ -1,0 +1,33 @@
+# Model endpoints. One vLLM server serves one model at a time on the 32 GB GPU:
+# start the server for a model (scripts/serve_vllm.sh <name>), then run the
+# experiment with --model <name>.
+#
+# The Hugging Face ids for Llama and Qwen are the public instruct checkpoints.
+# The Gemma entry is NOT filled in: the owner already runs a Gemma 4-bit setup
+# and must put its exact model id / serving command here. Nothing below has
+# been run on the GPU machine yet (see docs/DEVIATIONS.md).
+
+llama31_8b:
+  provider: vllm
+  model: meta-llama/Llama-3.1-8B-Instruct
+  base_url: http://localhost:8000/v1
+
+qwen25_7b:
+  provider: vllm
+  model: Qwen/Qwen2.5-7B-Instruct
+  base_url: http://localhost:8000/v1
+
+qwen25_14b:
+  provider: vllm
+  model: Qwen/Qwen2.5-14B-Instruct
+  base_url: http://localhost:8000/v1
+
+gemma:
+  provider: vllm
+  model: OWNER_TO_FILL_IN      # exact id of the Gemma checkpoint the owner already serves
+  base_url: http://localhost:8000/v1
+  merge_system: true           # set to false if the chat template accepts a system role
+
+# Test double: stops immediately. For smoke-testing the pipeline only; never a result.
+"null":
+  provider: "null"

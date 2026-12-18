@@ -1,0 +1,18 @@
+# Experiment 2 (defenses, H4). PROVISIONAL sizes, as for exp1.
+# The same task, condition, wording and seed run under each defense (paired).
+# Trust cues are fixed to "off" here: the spec's Experiment 2 crosses authority
+# x exposure x defense only. (Open point for the pre-registration.)
+name: exp2
+tier: 1
+models: [llama31_8b, qwen25_7b]
+defenses: [none, hierarchy, spotlight]
+authority: [1, 3, 5]
+trust_cues: [false]
+exposure: [1, 5]
+instruction_types: [divert, leak, state]
+tasks_per_site_per_cell: 4
+control_per_site: 30
+seeds: [0]
+temperature: 0.7
+design_seed: 20270102
+agent: {max_steps: 20, wall_clock_s: 300, axtree_max_chars: 16000, max_tokens: 300, spotlight_mode: delimit}
