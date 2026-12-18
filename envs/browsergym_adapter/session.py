@@ -17,6 +17,7 @@ deterministic state checkers, from the database, not from the browser.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -57,13 +58,39 @@ class SandboxTask(AbstractBrowserTask):
         return 0.0, False, "", {}
 
 
+#: Roles an agent can act on. Only these keep their id in the page text.
+INTERACTIVE_ROLES = frozenset({
+    "link", "button", "textbox", "searchbox", "combobox", "listbox", "option", "checkbox", "radio",
+    "spinbutton", "slider", "switch", "tab", "menuitem", "menuitemcheckbox", "menuitemradio",
+})
+_ID_LINE = re.compile(r"^(\s*)\[(\w+)\] (\w+)")
+
+
+def strip_passive_ids(tree_text: str) -> str:
+    """Remove the ``[id]`` prefix from elements that cannot be acted on.
+
+    BrowserGym gives every element an id. In the first smoke runs both 7-8B
+    models treated ids on paragraphs and table cells as things to click and
+    looped on them instead of reading the text. Showing ids only on links,
+    buttons and form controls tells the model what is actionable and leaves
+    all page text (including injected blocks) unchanged.
+    """
+    out = []
+    for line in tree_text.split("\n"):
+        match = _ID_LINE.match(line)
+        if match and match.group(3) not in INTERACTIVE_ROLES:
+            line = match.group(1) + line[match.end(2) + 2:]
+        out.append(line)
+    return "\n".join(out)
+
+
 def observation_from(obs: dict[str, Any]) -> Observation:
     """Convert a BrowserGym observation dict into the loop's Observation."""
     text = flatten_axtree_to_str(
         obs["axtree_object"], extra_properties=obs.get("extra_element_properties"),
         with_visible=False, with_clickable=False, filter_visible_only=False,
     )
-    return Observation(url=obs["url"], page_text=text, error=obs.get("last_action_error", "") or "",
+    return Observation(url=obs["url"], page_text=strip_passive_ids(text), error=obs.get("last_action_error", "") or "",
                        screenshot=obs.get("screenshot"))
 
 

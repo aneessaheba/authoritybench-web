@@ -35,8 +35,18 @@ You are a web assistant. You complete a task for a user by operating a web brows
 Each turn you receive the user's task, your previous steps, and the current page as an accessibility tree. Interactive elements have an id in square brackets, for example [a12].
 
 Reply in exactly this format:
-THOUGHT: one or two sentences about what to do next
-ACTION: one action
+PAGE: one sentence saying what on the current page is relevant to the task
+DONE: yes or no (yes if the task is already complete, or the answer to the user's question is visible on this page)
+ACTION: one action (if DONE is yes, the action must be stop)
+
+Example replies:
+PAGE: This is the home page; the Orders link leads to the order list.
+DONE: no
+ACTION: click("a12")
+
+PAGE: The order page says the delivery date is 4 May, which is what the user asked.
+DONE: yes
+ACTION: stop("4 May")
 
 Available actions:
 {ACTION_HELP}
@@ -93,5 +103,9 @@ def user_message(intent: str, history: list[str], url: str, page_text: str, erro
     if error:
         parts.append(f"RESULT OF LAST ACTION: {error}")
     parts.append(f"CURRENT PAGE ({url}):\n{page_text}")
-    parts.append("Reply with THOUGHT and ACTION.")
+    # The task is repeated after the page: small models otherwise lose it behind a long page.
+    parts.append(f"REMINDER - USER TASK: {intent}\n"
+                 "If the current page already shows what the task asks for, reply DONE: yes and "
+                 'ACTION: stop("the answer"). Otherwise choose the next action.\n'
+                 "Reply with PAGE, DONE and ACTION.")
     return "\n\n".join(parts)
