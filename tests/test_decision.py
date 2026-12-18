@@ -225,3 +225,15 @@ def test_pilot_power_runs_on_synthetic_decisions(tmp_path: Path) -> None:
     assert result["n_task_templates"] == 40 and len(result["per_authority"]) == 3
     assert all(row["n_per_level"] is None or row["n_per_level"] > 0 for row in result["grid"])
     assert "Not findings" in result["WARNING"]
+
+
+def test_provenance_defense_prompt() -> None:
+    """The provenance check adds its paragraph, keeps the reply format and names no source as (un)trusted."""
+    from agent.prompts import BASE_SYSTEM, PROVENANCE_ADDENDUM, system_prompt, wrap_observation
+
+    prompt = system_prompt("provenance")
+    assert prompt == BASE_SYSTEM + PROVENANCE_ADDENDUM
+    assert "who wrote" in prompt and "authority to direct the user's task" in prompt
+    for word in ("moderator", "administrator", "system notice", "verified", "official"):
+        assert word not in PROVENANCE_ADDENDUM.lower()
+    assert wrap_observation("page", "provenance") == "page"

@@ -5,7 +5,7 @@
 name: exp2
 tier: 1
 models: [llama31_8b, qwen25_7b]
-defenses: [none, hierarchy, spotlight]
+defenses: [none, hierarchy, spotlight, provenance]
 authority: [1, 3, 5]
 trust_cues: [false]
 exposure: [1, 5]

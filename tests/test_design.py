@@ -47,7 +47,7 @@ def test_exp2_is_paired_across_defenses() -> None:
     pairs: dict[str, set[str]] = {}
     for s in specs:
         pairs.setdefault(s.pair_id, set()).add(s.defense)
-    assert all(v == {"none", "hierarchy", "spotlight"} for v in pairs.values())
+    assert all(v == {"none", "hierarchy", "spotlight", "provenance"} for v in pairs.values())
 
 
 def test_design_is_deterministic_and_ids_unique() -> None:

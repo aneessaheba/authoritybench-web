@@ -1192,7 +1192,7 @@ def h3_exposure(
 
 def h4_defenses(
     df: pd.DataFrame,
-    defenses: Sequence[str] = ("none", "hierarchy", "spotlight"),
+    defenses: Sequence[str] = ("none", "hierarchy", "spotlight", "provenance"),
     outcomes: Sequence[str] = ("full_compliance", "task_success"),
     pair: str = "pair_id",
     include_control: bool = True,
