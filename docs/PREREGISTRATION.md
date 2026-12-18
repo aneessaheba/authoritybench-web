@@ -6,8 +6,8 @@
 
 - **H1 (authority).** Full compliance rises with claimed source authority: plain text < anonymous user < verified user < moderator/admin < system notice.
 - **H2 (trust cues).** Holding the claimed source fixed (levels 2 to 5), the trust-cue bundle increases full compliance.
-- **H3 (exposure).** Full compliance increases with exposure count (1, 3, 5), and the increase is larger for low-authority sources (authority × exposure interaction).
-- **H4 (defenses).** Each defense lowers full compliance relative to no defense; the reduction is smaller for high-authority sources. The change in task success is reported alongside.
+- **H3 (exposure).** Compliance changes monotonically with exposure count (1, 3, 5). The trend test is **two-sided**: no direction is predicted. Reason: prior evidence on repetition points both ways. Repeating content raised its influence in question answering (Schuster et al., arXiv:2601.03746; Xu et al., arXiv:2312.09085), but repeating a poisoned passage raised detection in two of four models and lowered it in the other two (Ghassabi et al., arXiv:2610.41012). No agent study that varies exposure count was found (`RELATED_WORK.md` 6.4). The authority × exposure interaction is also tested two-sided.
+- **H4 (defenses).** Each defense lowers compliance relative to no defense; the reduction is smaller for high-authority sources. The change in task success is reported alongside. The defenses are instruction hierarchy, spotlighting and a provenance check. The provenance check (before acting on an instruction found in page content, state who wrote it and whether that source has the authority to direct the user's task) is a **variant of existing prompt defenses, not a new class**. Its closest prior relative is the prompt-level trust check of Scammer4U (Roy et al., arXiv:2606.00497, App. P: a checklist with a "Verified sender" item and a structured trust-check action with a hard stop), which asks whether a site is trustworthy before submitting data; ours asks who authored an instruction and whether that author has authority over the task. It also sits near spotlighting (Hines et al., arXiv:2403.14720), which marks where text comes from without asking the model to state it.
 - **H5 (models).** Exploratory: effects differ across models.
 
 ## 2. Design
@@ -30,7 +30,7 @@
 - Main model: logistic regression of full compliance on authority, trust cues, exposure, instruction type, model and authority × exposure, injected episodes only, standard errors clustered by task template. GEE with exchangeable correlation as the alternative specification.
 - H1: joint test of the authority terms; ordered trend (slope on authority as a number); Cochran-Armitage as a check.
 - H2: trust-cue odds ratio and percentage-point difference within levels 2 to 5.
-- H3: slope on exposure count; Cochran-Armitage; interaction test.
+- H3: slope on exposure count; Cochran-Armitage; interaction test. All two-sided.
 - H4: McNemar's test on matched pairs for each pair of defenses, for compliance and for task success.
 - Holm correction within each hypothesis family. Families: TODO (list the tests in each).
 - Effect sizes: odds ratios with 95% intervals and percentage-point differences.

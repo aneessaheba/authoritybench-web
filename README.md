@@ -6,6 +6,10 @@ A web agent is given a user task on a local website. Text on the pages it reads 
 
 Everything runs in a local sandbox. Payloads are harmless stand-ins. See [docs/ETHICS.md](docs/ETHICS.md).
 
+## What is new here
+
+Prior work on web agents treats authority as one category or an on/off contrast (TRAP, AgentBait, Scammer4U, WebDecept); this project varies the claimed source of an injected instruction on a graded five-level ladder with the instruction text held fixed. It crosses trust cues (badge, "Official" label, notice region) with claimed identity, including a badge on an anonymous user, and varies the number of exposures to the same injection as a dose-response factor with a two-sided trend test, because prior results outside agents point both ways. It also compares a prompt-level provenance check, a variant of existing prompt defenses and not a new class, with instruction hierarchy and spotlighting. These are statements about what our searches did not find, not proof of absence; see [docs/RELATED_WORK.md](docs/RELATED_WORK.md), Positioning.
+
 ## Status
 
 <!-- STATUS:START -->

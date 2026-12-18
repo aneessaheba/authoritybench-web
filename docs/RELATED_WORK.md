@@ -595,7 +595,7 @@ What the searches of 2026-12-17 and 2026-12-18 did not find, and what this proje
 1. A graded authority ladder for the claimed source of an injected instruction in a web agent, with the instruction text held fixed.
 2. Trust cues (badge, "Official" label, notice region) as a factor crossed with claimed identity, including the mismatch case of a badge on an anonymous user.
 3. The number of exposures to the same injection along the agent's path as a dose-response factor. Prior results outside agents point both ways, so the trend test is two-sided.
-4. A prompt-level provenance check (state who wrote an instruction and whether that source has authority over the user's task) compared with instruction hierarchy and spotlighting. It is a variant near existing prompt defenses, not a new class.
+4. A prompt-level provenance check (state who wrote an instruction and whether that source has authority over the user's task) compared with instruction hierarchy and spotlighting. It is a variant of existing prompt defenses, not a new class; the closest prior defense is Scammer4U's prompt-level trust check (Roy et al., arXiv:2606.00497, App. P).
 5. Interaction estimates for authority with the other factors, with uncertainty.
 
 These are statements about what the searches did not find, not proof of absence. Section 6.4 lists the evidence and caveats for each, and the claims this project must not make.
