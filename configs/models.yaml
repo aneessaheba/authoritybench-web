@@ -28,6 +28,32 @@ gemma:
   base_url: http://localhost:8000/v1
   merge_system: true           # set to false if the chat template accepts a system role
 
+# ---- Local backends for the Mac (Apple Silicon). 4-bit builds: these are
+# different models from the full-precision vLLM entries above and are named so.
+# Ollama: run scripts/ollama_setup.sh once. It creates the "ab-*" models, which
+# are the stock models with the context window raised to context_tokens
+# (Ollama's default window is small and silently truncates long prompts).
+llama31_8b_q4_ollama:
+  provider: ollama
+  model: ab-llama31-8b         # FROM llama3.1:8b (Q4_K_M), num_ctx 16384
+  context_tokens: 16384
+
+qwen25_7b_q4_ollama:
+  provider: ollama
+  model: ab-qwen25-7b          # FROM qwen2.5:7b (Q4_K_M), num_ctx 16384
+  context_tokens: 16384
+
+# MLX: start with scripts/serve_mlx.sh <name>. NOT YET RUN in this project.
+llama31_8b_q4_mlx:
+  provider: mlx
+  model: mlx-community/Meta-Llama-3.1-8B-Instruct-4bit
+  context_tokens: 16384
+
+qwen25_7b_q4_mlx:
+  provider: mlx
+  model: mlx-community/Qwen2.5-7B-Instruct-4bit
+  context_tokens: 16384
+
 # Test double: stops immediately. For smoke-testing the pipeline only; never a result.
 "null":
   provider: "null"

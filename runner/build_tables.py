@@ -31,7 +31,8 @@ COLUMNS: dict[str, str] = {
     "axtree_max_chars": "int64", "status": "string", "pair_id": "string",
     "termination": "string", "parse_errors": "int64", "steps_with_injection_in_obs": "int64",
     "requests_blocked": "int64", "requests_non_local": "int64", "git_commit": "string",
-    "git_dirty": "bool",
+    "git_dirty": "bool", "context_overflow": "bool", "max_prompt_tokens": "int64",
+    "model_time_s": "float64",
 }
 DEFAULTS = {"string": "", "int64": 0, "float64": 0.0, "bool": False}
 

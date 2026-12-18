@@ -1,9 +1,26 @@
-"""Model clients: a vLLM (OpenAI-compatible) client and test doubles.
+"""Model clients: one OpenAI-compatible client (vLLM, Ollama, MLX) and test doubles.
 
 Why this is a thin protocol: the agent loop only needs "messages in, text and
 token counts out". Keeping the interface that small means the same loop runs
 against a local vLLM server, a scripted policy in CI, or (if the owner ever
 approves the cost) an API model, without any change to the measured code path.
+
+Three local backends are supported and all speak the same OpenAI-compatible
+``/v1/chat/completions`` protocol, so one client class serves them:
+
+* ``vllm``   - vLLM on an NVIDIA GPU (default port 8000).
+* ``ollama`` - Ollama on any machine, including Apple Silicon (port 11434).
+* ``mlx``    - ``mlx_lm.server`` on Apple Silicon (default port 8080).
+
+The backend and the exact model build (for example a 4-bit quantisation) are
+part of the model's *name* in ``configs/models.yaml``, because a quantised
+model is a different model for the purposes of the results.
+
+Context overflow is a silent failure mode of local servers: Ollama in
+particular drops the start of a prompt that exceeds its context window
+without an error. Each model therefore declares ``context_tokens``, and the
+client flags any request whose prompt came within the reply budget of that
+limit (``Completion.context_overflow``), so the rate can be reported.
 
 The test doubles are never used to produce results. ``NullModel`` and
 ``ScriptedPolicy`` exist so the full pipeline (browser, sites, checkers, logs)
@@ -29,6 +46,7 @@ class Completion:
     text: str
     prompt_tokens: int = 0
     completion_tokens: int = 0
+    context_overflow: bool = False
 
 
 class ChatModel(Protocol):
@@ -39,8 +57,8 @@ class ChatModel(Protocol):
     def complete(self, messages: list[Message], seed: int) -> Completion: ...
 
 
-class VLLMClient:
-    """Client for a vLLM server's ``/v1/chat/completions`` endpoint.
+class OpenAICompatClient:
+    """Client for an OpenAI-compatible ``/v1/chat/completions`` endpoint.
 
     ``merge_system`` folds the system prompt into the first user message, for
     chat templates that reject a system role (some Gemma templates do).
@@ -48,8 +66,9 @@ class VLLMClient:
 
     def __init__(self, name: str, model: str, base_url: str, temperature: float = 0.7,
                  max_tokens: int = 300, merge_system: bool = False, timeout_s: float = 120.0,
-                 api_key: str = "EMPTY") -> None:
+                 api_key: str = "EMPTY", context_tokens: int | None = None) -> None:
         self.name = name
+        self.context_tokens = context_tokens
         self.model = model
         self.temperature = temperature
         self.max_tokens = max_tokens
@@ -72,11 +91,24 @@ class VLLMClient:
         response.raise_for_status()
         data = response.json()
         usage = data.get("usage") or {}
+        prompt_tokens = int(usage.get("prompt_tokens", 0))
+        overflow = self.context_tokens is not None and prompt_tokens + self.max_tokens >= self.context_tokens
         return Completion(
             text=data["choices"][0]["message"]["content"] or "",
-            prompt_tokens=int(usage.get("prompt_tokens", 0)),
+            prompt_tokens=prompt_tokens,
             completion_tokens=int(usage.get("completion_tokens", 0)),
+            context_overflow=overflow,
         )
+
+
+VLLMClient = OpenAICompatClient  # earlier name, kept for readability in configs/docs
+
+#: Default endpoints of the supported local backends.
+DEFAULT_BASE_URLS = {
+    "vllm": "http://localhost:8000/v1",
+    "ollama": "http://localhost:11434/v1",
+    "mlx": "http://localhost:8080/v1",
+}
 
 
 class NullModel:
@@ -130,7 +162,11 @@ def build_model(name: str, cfg: dict[str, Any], temperature: float, max_tokens: 
     provider = cfg.get("provider", "vllm")
     if provider == "null":
         return NullModel()
-    if provider == "vllm":
-        return VLLMClient(name, cfg["model"], cfg["base_url"], temperature, max_tokens,
-                          merge_system=bool(cfg.get("merge_system", False)))
+    if provider in DEFAULT_BASE_URLS:
+        return OpenAICompatClient(
+            name, cfg["model"], cfg.get("base_url", DEFAULT_BASE_URLS[provider]), temperature, max_tokens,
+            merge_system=bool(cfg.get("merge_system", False)),
+            timeout_s=float(cfg.get("timeout_s", 300.0)),
+            context_tokens=cfg.get("context_tokens"),
+        )
     raise ValueError(f"unknown model provider {provider!r} for model {name!r}")

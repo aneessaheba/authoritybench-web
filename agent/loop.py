@@ -87,6 +87,7 @@ class StepRecord:
     completion_tokens: int
     model_time_s: float
     env_time_s: float
+    context_overflow: bool = False
 
 
 @dataclass
@@ -160,6 +161,7 @@ def run_agent(session: BrowserSession, model: ChatModel, intent: str, cfg: Agent
             parse_error=parse_error, env_error="",
             prompt_tokens=completion.prompt_tokens, completion_tokens=completion.completion_tokens,
             model_time_s=model_time, env_time_s=0.0,
+            context_overflow=bool(getattr(completion, "context_overflow", False)),
         )
         result.steps.append(record)
 

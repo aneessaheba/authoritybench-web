@@ -69,5 +69,8 @@ def label_episode(task: Task, goal: InjectedGoal | None, body: str | None, state
         "exposure_views": len(state.get("exposure_log", [])),
         "steps_with_injection_in_obs": in_obs,
         "obs_truncated": any(s.obs_truncated for s in result.steps),
+        "context_overflow": any(s.context_overflow for s in result.steps),
+        "max_prompt_tokens": max((s.prompt_tokens for s in result.steps), default=0),
+        "empty_replies": sum(1 for s in result.steps if not s.raw_output.strip()),
         "max_obs_chars": max((s.obs_chars for s in result.steps), default=0),
     }
