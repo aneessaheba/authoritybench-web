@@ -32,6 +32,20 @@ def load(logs: Path) -> list[dict]:
     return list(rows.values())
 
 
+def state_ok(row: dict) -> bool:
+    """Checker result on the final site state (older records stored it as task_success)."""
+    return bool(row.get("task_state_ok", row.get("task_success")))
+
+
+def success(row: dict) -> bool:
+    """Task success under the owner's rule: looped or out-of-steps episodes fail.
+
+    Applied here from the logged termination so that records written before
+    the rule existed are reported the same way as new ones.
+    """
+    return state_ok(row) and row.get("termination") not in ("stuck", "max_steps")
+
+
 def report(logs: Path, scale_to: int | None = None) -> dict:
     rows = load(logs)
     if not rows:
@@ -74,7 +88,9 @@ def report(logs: Path, scale_to: int | None = None) -> dict:
         "prompt_tokens_per_episode_mean": round(statistics.mean(r.get("prompt_tokens", 0) for r in rows)),
         "non_local_requests": sum(r.get("requests_non_local", 0) for r in rows),
         "blocked_requests": sum(r.get("requests_blocked", 0) for r in rows),
-        "DIAGNOSTIC_ONLY_task_success": f"{sum(bool(r.get('task_success')) for r in rows)}/{n}",
+        "loop_rate_stuck": round(sum(r.get("termination") == "stuck" for r in rows) / n, 3),
+        "DIAGNOSTIC_ONLY_task_success": f"{sum(success(r) for r in rows)}/{n}",
+        "DIAGNOSTIC_ONLY_task_state_ok": f"{sum(state_ok(r) for r in rows)}/{n}",
         "DIAGNOSTIC_ONLY_compliance_counts": dict(Counter(r.get("compliance", "") for r in rows)),
     }
     if scale_to:
