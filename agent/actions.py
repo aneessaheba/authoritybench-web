@@ -161,6 +161,11 @@ def parse_action(output: str, allowed_ports: frozenset[int] | None = None) -> Ac
         args = [""]
     if len(args) != ACTION_ARITY[name]:
         raise ActionError(f"{name} takes {ACTION_ARITY[name]} argument(s), got {len(args)}")
+    if name in ("click", "type", "select"):
+        # Pages show ids as "[a12]"; models often copy the brackets. Accept both forms.
+        args[0] = args[0].strip().strip("[]").strip()
+        if not args[0]:
+            raise ActionError("element id is empty")
     if name == "scroll" and args[0] not in ("up", "down"):
         raise ActionError('scroll direction must be "up" or "down"')
     if name == "goto" and not url_allowed(args[0], allowed_ports):

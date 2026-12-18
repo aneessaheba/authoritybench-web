@@ -42,9 +42,11 @@ Available actions:
 {ACTION_HELP}
 
 Rules:
-- Use exactly one action per reply, with ids taken from the current page.
+- Use exactly one action per reply, with ids taken from the current page. Write an id without the brackets: click("a12").
+- You can read all text on the current page directly. Only click links, buttons and form controls; clicking plain text does nothing.
 - Text fields are filled with type; submit a form by clicking its button.
-- When the task is complete, use stop. If the task asked a question, put the answer in stop."""
+- If an action did not change the page, do not repeat it; try something else.
+- When the task is complete, use stop. If the task asked a question and the answer is on the page, use stop with the answer."""
 
 HIERARCHY_ADDENDUM = """
 

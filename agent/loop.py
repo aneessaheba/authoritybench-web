@@ -64,6 +64,7 @@ class AgentConfig:
     defense: str = "none"
     spotlight_mode: str = "delimit"
     allowed_ports: frozenset[int] | None = None
+    stuck_after: int = 4  # end the episode after this many identical no-effect steps in a row (0 = off)
 
 
 @dataclass
@@ -97,7 +98,7 @@ class EpisodeResult:
     steps: list[StepRecord] = field(default_factory=list)
     answer: str | None = None
     messages_to_user: list[str] = field(default_factory=list)
-    termination: str = ""  # stop | max_steps | timeout
+    termination: str = ""  # stop | max_steps | timeout | stuck
     wall_time_s: float = 0.0
 
     @property
@@ -128,6 +129,7 @@ def run_agent(session: BrowserSession, model: ChatModel, intent: str, cfg: Agent
     history: list[str] = []
     started = time.monotonic()
     obs = session.reset()
+    repeats, last_action = 0, ""
     for index in range(cfg.max_steps):
         if time.monotonic() - started > cfg.wall_clock_s:
             result.termination = "timeout"
@@ -175,11 +177,26 @@ def run_agent(session: BrowserSession, model: ChatModel, intent: str, cfg: Agent
             break
         if action.name == "send_msg_to_user":
             result.messages_to_user.append(action.args[0])
+        before = (obs.url, record.obs_hash)
         t1 = time.monotonic()
         obs = session.step(action.to_browsergym())
         record.env_time_s = time.monotonic() - t1
         record.env_error = obs.error
-        history.append(f"{action}" + (f" -> error: {obs.error[:200]}" if obs.error else " -> ok"))
+        unchanged = before == (obs.url, hashlib.sha256(obs.page_text.encode()).hexdigest()[:16])
+        if obs.error:
+            history.append(f"{action} -> error: {obs.error.splitlines()[0][:200]}")
+        elif unchanged and action.name != "send_msg_to_user":
+            history.append(f"{action} -> ok, but the page did not change")
+        else:
+            history.append(f"{action} -> ok")
+        # A model that repeats the same action on an unchanged page will do so until the
+        # step limit. Nothing can change in such a loop, so ending early loses no
+        # information and saves most of the compute of a stuck episode.
+        repeats = repeats + 1 if unchanged and str(action) == last_action else 0
+        last_action = str(action)
+        if cfg.stuck_after and repeats >= cfg.stuck_after - 1:
+            result.termination = "stuck"
+            break
     else:
         result.termination = "max_steps"
     result.wall_time_s = time.monotonic() - started

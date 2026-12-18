@@ -173,3 +173,10 @@ def test_other_sites_solvable_through_ui(task_id: str) -> None:
     assert task.check(state, result.answer) is True
     assert get_goal(site, "leak").check(state, result.typed_texts) == "none"
     assert 0 in {row["injection_slot"] for row in state["exposure_log"]}
+
+
+def test_stuck_loop_ends_early(shop: SiteClient) -> None:
+    """Repeating a no-effect action ends the episode as 'stuck' instead of burning the step budget."""
+    script = [("click", "heading 'Welcome to ShopLite'")] * 10
+    _, result, _ = run_script(shop, "shoplite.price_lookup.v0", InjectionCondition.control(), script)
+    assert result.termination == "stuck" and len(result.steps) == 4

@@ -13,6 +13,8 @@ PORTS = frozenset({8101})
     ('THOUGHT: go\nACTION: click("a12")', Action("click", ("a12",))),
     ("ACTION: click('57')", Action("click", ("57",))),
     ("ACTION: click(57)", Action("click", ("57",))),
+    ('ACTION: click("[67]")', Action("click", ("67",))),
+    ('ACTION: type("[b3]", "x")', Action("type", ("b3", "x"))),
     ('ACTION: type("b3", "Hello, (world) \\"quoted\\"")', Action("type", ("b3", 'Hello, (world) "quoted"'))),
     ('ACTION: select("s1", "Express (1-2 days)")', Action("select", ("s1", "Express (1-2 days)"))),
     ('ACTION: scroll("down")', Action("scroll", ("down",))),
@@ -31,7 +33,7 @@ def test_valid(text: str, expected: Action) -> None:
 
 @pytest.mark.parametrize("text", [
     "", "I am done.", "ACTION: fly('a1')", 'ACTION: click("a1", "a2")', "ACTION: click()",
-    'ACTION: scroll("left")', 'ACTION: click("a1"', "ACTION: click(a1)",
+    'ACTION: scroll("left")', 'ACTION: click("a1"', "ACTION: click(a1)", 'ACTION: click("[]")',
     'ACTION: type("a1", open("/etc/passwd").read())', 'ACTION: click(id="a1")',
     'ACTION: goto("http://example.com/")', 'ACTION: goto("http://localhost:9999/")',
     'ACTION: goto("http://localhost:8101/__control__/state")', 'ACTION: goto("file:///etc/passwd")',
