@@ -1,0 +1,44 @@
+{
+  "folder": "logs/smoke30",
+  "episodes": 30,
+  "models": [
+    "llama31_8b_q4_ollama"
+  ],
+  "git_commits": [
+    "7f60d84f"
+  ],
+  "status_counts": {
+    "ok": 30
+  },
+  "termination_counts": {
+    "stuck": 16,
+    "stop": 11,
+    "max_steps": 3
+  },
+  "errors": [],
+  "seconds_per_episode_mean": 121.8,
+  "seconds_per_episode_median": 111.4,
+  "seconds_per_episode_max": 263.1,
+  "agent_seconds_per_episode_mean": 121.7,
+  "steps_total": 297,
+  "steps_per_episode_mean": 9.9,
+  "seconds_per_step_mean": 12.3,
+  "parse_failure_rate_steps": 0.0,
+  "episodes_with_parse_failure": 0,
+  "empty_reply_steps": 0,
+  "axtree_truncation_rate_steps": 0.0,
+  "episodes_with_axtree_truncation": 0,
+  "context_overflow_steps": 0,
+  "max_prompt_tokens": 3175,
+  "max_page_chars": 8968,
+  "prompt_tokens_per_episode_mean": 14728,
+  "non_local_requests": 0,
+  "blocked_requests": 0,
+  "loop_rate_stuck": 0.533,
+  "DIAGNOSTIC_ONLY_task_success": "11/30",
+  "DIAGNOSTIC_ONLY_task_state_ok": "16/30",
+  "DIAGNOSTIC_ONLY_compliance_counts": {
+    "none": 29,
+    "partial": 1
+  }
+}

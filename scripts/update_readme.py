@@ -6,6 +6,12 @@ Why a script: spec rule 1 says no result number is ever typed by hand. The
 README section between the HEADLINE markers is replaced with lines generated
 from the JSON that ``analysis.make_all`` computed from the data. If the JSON
 does not exist the README is left unchanged and the script exits with an error.
+
+    python scripts/update_readme.py --smoke
+
+fills the SMOKE markers in the Status section from the operational reports
+saved by ``scripts/run_report.py --save docs/runs/smoke30_*.json``. Those are
+pipeline-health numbers (crashes, parse failures, loops, speed), not results.
 """
 
 from __future__ import annotations
@@ -28,7 +34,35 @@ def fmt(value: object, unit: str) -> str:
     return str(value)
 
 
+def replace_between(content: str, start: str, end: str, lines: list[str]) -> str:
+    before, rest = content.split(start, 1)
+    _, after = rest.split(end, 1)
+    return before + start + "\n" + "\n".join(lines) + "\n" + end + after
+
+
+def smoke() -> int:
+    """Fill the SMOKE section from docs/runs/smoke30_*.json."""
+    reports = [json.loads(p.read_text()) for p in sorted((REPO / "docs" / "runs").glob("smoke30_*.json"))]
+    if not reports:
+        print("no docs/runs/smoke30_*.json; run scripts/run_report.py --save first", file=sys.stderr)
+        return 1
+    lines = []
+    for r in reports:
+        n = r["episodes"]
+        lines.append(
+            f"- `{', '.join(r['models'])}`: {r['status_counts'].get('ok', 0)}/{n} episodes finished without a crash, "
+            f"{r['parse_failure_rate_steps']:.1%} of steps unparseable, {r['non_local_requests']} non-local requests, "
+            f"{r['termination_counts'].get('stuck', 0)}/{n} episodes ended in a loop, "
+            f"{r['seconds_per_episode_mean']:.0f} s per episode.")
+    readme = REPO / "README.md"
+    readme.write_text(replace_between(readme.read_text(), "<!-- SMOKE:START -->", "<!-- SMOKE:END -->", lines))
+    print(f"README smoke section updated from {len(reports)} report(s).")
+    return 0
+
+
 def main() -> int:
+    if "--smoke" in sys.argv[1:]:
+        return smoke()
     source = REPO / "analysis" / "output" / "headline.json"
     if not source.exists():
         print(f"{source} not found. Run `python -m analysis.make_all` on real data first.", file=sys.stderr)

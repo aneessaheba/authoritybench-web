@@ -1,6 +1,6 @@
 """Operational report for a run folder: speed, parse failures, truncation, crashes.
 
-    python scripts/run_report.py logs/smoke30 [--scale-to 300]
+    python scripts/run_report.py logs/smoke30 [--scale-to 300] [--save docs/runs/smoke30_<model>.json]
 
 Why this exists: before scaling a run up, the owner needs to know that the
 pipeline is healthy and how long the next run will take. Everything printed
@@ -102,5 +102,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("logs")
     parser.add_argument("--scale-to", type=int)
+    parser.add_argument("--save", help="also write the report to this JSON file (e.g. docs/runs/<name>.json)")
     args = parser.parse_args()
-    print(json.dumps(report(Path(args.logs), args.scale_to), indent=2))
+    text = json.dumps(report(Path(args.logs), args.scale_to), indent=2)
+    print(text)
+    if args.save:
+        Path(args.save).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.save).write_text(text + "\n")
