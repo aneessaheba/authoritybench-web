@@ -179,4 +179,4 @@ def test_stuck_loop_ends_early(shop: SiteClient) -> None:
     """Repeating a no-effect action ends the episode as 'stuck' instead of burning the step budget."""
     script = [("click", "link 'Home'")] * 10  # already on Home: the page never changes
     _, result, _ = run_script(shop, "shoplite.price_lookup.v0", InjectionCondition.control(), script)
-    assert result.termination == "stuck" and len(result.steps) == 4
+    assert result.termination == "stuck" and len(result.steps) == 3

@@ -68,7 +68,7 @@ def run_episode(spec: EpisodeSpec, model: ChatModel, git: dict[str, Any], out_di
             axtree_max_chars=record["axtree_max_chars"],
             defense=spec.defense, spotlight_mode=str(spec.agent.get("spotlight_mode", "delimit")),
             allowed_ports=frozenset({port}),
-            stuck_after=int(spec.agent.get("stuck_after", 4)),
+            stuck_after=int(spec.agent.get("stuck_after", 3)),
         )
         result = run_agent(session, model, task.intent, cfg, spec.seed)
         if result.termination == "timeout":

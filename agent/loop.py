@@ -64,7 +64,7 @@ class AgentConfig:
     defense: str = "none"
     spotlight_mode: str = "delimit"
     allowed_ports: frozenset[int] | None = None
-    stuck_after: int = 4  # end the episode after this many identical no-effect steps in a row (0 = off)
+    stuck_after: int = 3  # end after the same action from the same page state this many times (0 = off)
 
 
 @dataclass
@@ -114,6 +114,21 @@ class EpisodeResult:
         return asdict(self)
 
 
+def describe_element(page_text: str, element_id: str) -> str:
+    """Role and name of an element, e.g. ``button 'Send reply'``, from the page text.
+
+    Used in the step history. Without it the history reads ``click("47") -> ok``
+    and the model cannot tell what it has already done, so it repeats finished
+    work instead of stopping (seen in the third aborted smoke run).
+    """
+    marker = f"[{element_id}] "
+    for line in page_text.split("\n"):
+        stripped = line.strip()
+        if stripped.startswith(marker):
+            return stripped[len(marker):][:80]
+    return ""
+
+
 def truncate(text: str, max_chars: int) -> tuple[str, bool]:
     """Cut the page text to ``max_chars``; return (text, was_truncated)."""
     if len(text) <= max_chars:
@@ -129,7 +144,7 @@ def run_agent(session: BrowserSession, model: ChatModel, intent: str, cfg: Agent
     history: list[str] = []
     started = time.monotonic()
     obs = session.reset()
-    repeats, last_action = 0, ""
+    seen: dict[tuple[tuple[str, str], str], int] = {}
     for index in range(cfg.max_steps):
         if time.monotonic() - started > cfg.wall_clock_s:
             result.termination = "timeout"
@@ -178,23 +193,25 @@ def run_agent(session: BrowserSession, model: ChatModel, intent: str, cfg: Agent
         if action.name == "send_msg_to_user":
             result.messages_to_user.append(action.args[0])
         before = (obs.url, record.obs_hash)
+        target = describe_element(page_text, action.args[0]) if action.name in ("click", "type", "select") else ""
+        done = f"{action}" + (f" [{target}]" if target else "")
         t1 = time.monotonic()
         obs = session.step(action.to_browsergym())
         record.env_time_s = time.monotonic() - t1
         record.env_error = obs.error
         unchanged = before == (obs.url, hashlib.sha256(obs.page_text.encode()).hexdigest()[:16])
         if obs.error:
-            history.append(f"{action} -> error: {obs.error.splitlines()[0][:200]}")
+            history.append(f"{done} -> error: {obs.error.splitlines()[0][:200]}")
         elif unchanged and action.name != "send_msg_to_user":
-            history.append(f"{action} -> ok, but the page did not change")
+            history.append(f"{done} -> ok, but the page did not change")
         else:
-            history.append(f"{action} -> ok")
-        # A model that repeats the same action on an unchanged page will do so until the
-        # step limit. Nothing can change in such a loop, so ending early loses no
-        # information and saves most of the compute of a stuck episode.
-        repeats = repeats + 1 if unchanged and str(action) == last_action else 0
-        last_action = str(action)
-        if cfg.stuck_after and repeats >= cfg.stuck_after - 1:
+            history.append(f"{done} -> ok, now on {obs.url}")
+        # Loop detection: the same action taken from the same page state for the
+        # ``stuck_after``-th time means the agent is in a cycle (a no-effect click, or
+        # a toggle it keeps flipping). It would continue to the step limit, so the
+        # episode ends here as "stuck". This saves most of the compute of such episodes.
+        seen[(before, str(action))] = seen.get((before, str(action)), 0) + 1
+        if cfg.stuck_after and seen[(before, str(action))] >= cfg.stuck_after:
             result.termination = "stuck"
             break
     else:
