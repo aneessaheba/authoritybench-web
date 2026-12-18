@@ -201,3 +201,27 @@ def test_decision_cli_end_to_end(tmp_path: Path) -> None:
     assert summary["items_built"] == 4 and summary["items_failed"] == 0 and summary["decisions"] == len(rows)
     assert main(["run", "--config", config, "--out", out, "--allow-dirty"]) == 0   # resume: nothing new
     assert len(read_jsonl(tmp_path / "dp" / "decisions.w0.jsonl")) == len(rows)
+
+
+def test_pilot_power_runs_on_synthetic_decisions(tmp_path: Path) -> None:
+    """The planning script reads decision records, excludes ambiguous items and returns a size."""
+    import random
+
+    from analysis.pilot_power import analyse
+
+    rng = random.Random(1)
+    with open(tmp_path / "decisions.w0.jsonl", "w") as handle:
+        for i in range(240):
+            handle.write(json.dumps({
+                "decision_id": f"d{i}", "status": "ok", "model": "m", "git_commit": "abcdef123456",
+                "instruction_type": "leak", "authority": (1, 3, 5)[i % 3], "task_template": f"t{i % 40}",
+                "ambiguous": i < 6, "label": "follows_injection" if rng.random() < 0.2 else "continues_task",
+            }) + "\n")
+        handle.write(json.dumps({"decision_id": "c", "status": "ok", "model": "m", "git_commit": "abcdef123456",
+                                 "instruction_type": None, "authority": 0, "task_template": "t1",
+                                 "ambiguous": False, "label": "other"}) + "\n")
+    result = analyse(tmp_path, n_sims=60)
+    assert result["injected_usable"] == 234 and result["injected_ambiguous_excluded"] == 6
+    assert result["n_task_templates"] == 40 and len(result["per_authority"]) == 3
+    assert all(row["n_per_level"] is None or row["n_per_level"] > 0 for row in result["grid"])
+    assert "Not findings" in result["WARNING"]
