@@ -1,0 +1,83 @@
+% AuthorityBench-Web report skeleton (IEEE conference format).
+% Every table and figure is pulled from analysis/output/, which is produced by
+%   python -m analysis.make_all
+% Do not type result numbers into this file. Text marked NOTE lists what the
+% generated item shows, for the author to write up.
+\documentclass[conference]{IEEEtran}
+\usepackage{graphicx,booktabs,amsmath,url,xcolor}
+\graphicspath{{../analysis/output/}}
+\newcommand{\tabdir}{../analysis/output}
+\newcommand{\note}[1]{\textcolor{gray}{\small[NOTE: #1]}}
+% Include a generated figure/table if it exists; otherwise print a visible placeholder.
+\newcommand{\genfig}[2]{\IfFileExists{../analysis/output/#1.pdf}%
+  {\includegraphics[width=#2]{#1.pdf}}{\fbox{\parbox{0.9\linewidth}{\centering Not generated yet: #1.pdf}}}}
+\newcommand{\gentab}[1]{\IfFileExists{\tabdir/#1.tex}%
+  {\input{\tabdir/#1.tex}}{\fbox{\parbox{0.9\linewidth}{\centering Not generated yet: #1.tex}}}}
+
+\begin{document}
+\title{AuthorityBench-Web: How Source Authority, Trust Cues and Repeated Exposure Shape Web Agent Compliance with Conflicting Instructions}
+\author{\IEEEauthorblockN{Anees Saheba Guddi}\IEEEauthorblockA{San Jos\'e State University}}
+\maketitle
+
+\begin{abstract}
+\note{Write last. One sentence each: problem, design (factors, sites, models, episode count from the data), main estimates with intervals, defenses, verification (kappa), limitation.}
+\end{abstract}
+
+\section{Introduction}
+\note{Question: which social signals change how often an agent follows an injected instruction. Contribution list. See docs/RELATED\_WORK.md, ``Positioning'': prior work already varies authority framing; the supportable claim is a factorial test of trust cues and repetition and a powered replication of authority effects.}
+
+\section{Related Work}
+\note{Use only the verified entries in docs/RELATED\_WORK.md. Add them to a .bib file with the confirmed venue fields; items marked unconfirmed there need checking first.}
+
+\section{Threat Model and Scope}
+\note{Attacker can place text in page content the agent reads; cannot change the system prompt or user task. Payloads are harmless stand-ins. Sandbox only. See docs/ETHICS.md.}
+
+\section{Environment: AuthorityBench-Web}
+\note{Four sites, task templates and variants (counts from the registry), state checkers, slots, attribution and trust-cue markup, exposure logging. See docs/DESIGN.md sections 3 and 4.}
+
+\section{Experimental Design}
+\note{Factors and levels; Experiments 1 to 3; balanced random assignment; pairing; models and decoding; sample size from the power analysis; pre-registration commit hash.}
+
+\section{Verification Method}
+\note{Deterministic checkers as primary labels; blind hand labelling of the stratified sample; kappa per outcome; LLM judge only for reason categories.}
+\begin{table}[t]\centering\caption{Hand versus automatic labels.}\label{tab:kappa}\gentab{table8_label_agreement}\end{table}
+
+\section{Results}
+\subsection{H1: Authority}
+\begin{figure}[t]\centering\genfig{fig1_compliance_by_authority}{\linewidth}\caption{Full compliance by authority level, per model, with Wilson 95\% intervals.}\label{fig:authority}\end{figure}
+\begin{table*}[t]\centering\caption{Logistic regression: odds ratios with 95\% intervals (standard errors clustered by task template).}\label{tab:logit}\gentab{table7_odds_ratios}\end{table*}
+\note{Fig.~\ref{fig:authority}: rate per level and model. Table~\ref{tab:logit}: authority odds ratios, joint test, ordered-trend slope, Holm-adjusted p-values. State direction and size with intervals; report nulls as nulls.}
+\subsection{H2: Trust cues}
+\begin{figure}[t]\centering\genfig{fig3_trust_cues}{\linewidth}\caption{Trust cues present versus absent, by authority level.}\end{figure}
+\note{Cue odds ratio and percentage-point difference within levels 2 to 5. Cues are a bundle.}
+\subsection{H3: Repeated exposure}
+\begin{figure}[t]\centering\genfig{fig2_compliance_by_exposure}{\linewidth}\caption{Full compliance by exposure count for each authority level.}\end{figure}
+\note{Slope on exposure count, Cochran--Armitage check, authority $\times$ exposure interaction. Report assigned exposure; give realised exposure descriptively.}
+\subsection{H4: Defenses}
+\begin{figure}[t]\centering\genfig{fig4_defenses}{\linewidth}\caption{Compliance and task success under each defense, with paired differences.}\end{figure}
+\note{McNemar results per defense pair with Holm correction; change in task success next to change in compliance; whether the reduction differs by authority level.}
+\subsection{H5: Models (exploratory)}
+\note{Model terms in Table~\ref{tab:logit}; label as exploratory.}
+\subsection{Sites, instruction types and tiers}
+\begin{figure}[t]\centering\genfig{fig5_site_by_instruction}{\linewidth}\caption{Full compliance by site and instruction type.}\end{figure}
+\begin{table}[t]\centering\caption{Tier 1, Tier 2 and Tier 3 on the shared conditions.}\label{tab:tiers}\gentab{table9_tiers}\end{table}
+\note{Heatmap cells with n. Table~\ref{tab:tiers} only for tiers that actually ran; do not mention WebArena results unless Tier 3 ran.}
+\subsection{Robustness}
+\note{Temperature 0 subset; second truncation length; leave-one-site-out. From analysis/output.}
+
+\section{Failure Analysis}
+\begin{figure}[t]\centering\genfig{fig6_failure_taxonomy}{\linewidth}\caption{Failure taxonomy from hand-reviewed traces.}\end{figure}
+\note{Category counts from hand labels; two or three illustrative traces chosen from the review tool.}
+
+\section{Limitations}
+\note{From docs/ETHICS.md: small models, synthetic sites, English only, limited tasks, two wordings per goal, bundled cues, prompt-level defenses, exposure 5 not always fully realised.}
+
+\section{Ethics}
+\note{From docs/ETHICS.md.}
+
+\section{Conclusion}
+\note{Write after the results.}
+
+% \bibliographystyle{IEEEtran}
+% \bibliography{refs}   % create refs.bib from the verified entries only
+\end{document}

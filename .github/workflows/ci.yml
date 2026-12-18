@@ -1,0 +1,41 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[agent,analysis,dev]"
+          python -m playwright install --with-deps chromium
+      - name: Lint
+        run: ruff check .
+      - name: Unit tests (sites, checkers, injection, parser, design, analysis)
+        run: pytest -q -m "not browser"
+      - name: Browser tests (network allowlist + end-to-end episodes with a stub model)
+        run: pytest -q -m browser
+      - name: Pipeline smoke run (null test double, local sites)
+        run: |
+          python -m runner.run --config configs/experiments/smoke.yaml --local-sites --allow-dirty --out /tmp/ab/smoke
+          python -m runner.build_tables --logs /tmp/ab --out /tmp/ab/episodes.parquet
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sites come up from docker compose
+        run: |
+          docker compose up -d --build --wait
+          for port in 8101 8102 8103 8104; do curl -fsS "http://localhost:${port}/__control__/health"; echo; done
+          docker compose down
