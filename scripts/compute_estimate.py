@@ -11,7 +11,6 @@ on the rented machine.
 
 from __future__ import annotations
 
-import json
 import platform
 import statistics
 import subprocess
