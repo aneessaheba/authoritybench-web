@@ -1,8 +1,9 @@
-# Experiment 2 (defenses, H4). PROVISIONAL sizes, as for exp1.
+# Experiment 2 (defenses, H4). PROPOSED sizes, as for exp1.
 # The same task, condition, wording and seed run under each defense (paired).
 # Trust cues are fixed to "off" here: the spec's Experiment 2 crosses authority
 # x exposure x defense only. (Open point for the pre-registration.)
 name: exp2
+mode: decision_point   # run with python -m runner.decision (DESIGN 3.15)
 tier: 1
 models: [llama31_8b, qwen25_7b]
 defenses: [none, hierarchy, spotlight, provenance]
