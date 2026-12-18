@@ -21,6 +21,7 @@ A 30-episode smoke test of the full browsing agent has been run on a Mac with Ol
 
 <!-- SMOKE:START -->
 - `llama31_8b_q4_ollama`: 30/30 episodes finished without a crash, 0.0% of steps unparseable, 0 non-local requests, 16/30 episodes ended in a loop, 122 s per episode.
+- `qwen25_7b_q4_ollama`: 30/30 episodes finished without a crash, 11.8% of steps unparseable, 0 non-local requests, 14/30 episodes ended in a loop, 61 s per episode.
 <!-- SMOKE:END -->
 
 About half of the full browsing episodes ended in a loop, so the next step is a pilot in decision-point mode (one model call per item at the step where the agent meets the injected text). See [docs/DEVIATIONS.md](docs/DEVIATIONS.md) for what is pending.
